@@ -1,7 +1,7 @@
 (()=>{'use strict';
 const nativeTimeValue=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
 function enhanceTimePickers(root=document){
- root.querySelectorAll('input[type="time"]:not([data-12h-ready])').forEach(input=>{
+ root.querySelectorAll('input[type="time"]:not([data-time12h-ready])').forEach(input=>{
   input.dataset.time24h='';input.dataset.originalType='time';
   const wrap=document.createElement('div');wrap.className='time-12h-picker';wrap.setAttribute('role','group');wrap.setAttribute('aria-label',input.getAttribute('aria-label')||'시간 선택');
   const period=document.createElement('select');period.className='time-12h-period';period.setAttribute('aria-label','오전 오후');period.innerHTML='<option value="AM">오전</option><option value="PM">오후</option>';
