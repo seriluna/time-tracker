@@ -1270,3 +1270,8 @@ footer { color: var(--tt-muted); }
 #todos .todo-dragging{opacity:.45;cursor:grabbing}
 #todos .todo-drop-target{outline:2px dashed var(--tt-accent,#a36b72);outline-offset:3px}
 #todos .todo-priority-badge{letter-spacing:.08em;font-weight:800}
+
+.timeline-quick-clock{display:grid;grid-template-columns:.8fr 1fr 1fr;gap:5px}
+.timeline-quick-clock select{min-width:0;padding-inline:5px}
+.todo-quick-subtask{display:grid;grid-template-columns:1fr;gap:5px;margin-top:8px}
+.todo-quick-subtask span{font-size:.82rem;color:var(--tt-muted,#777)}
