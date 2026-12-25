@@ -31,6 +31,9 @@ test('구조적으로 잘못된 할 일은 원본을 보존하고 안전 모드�
   const raw = JSON.stringify({ entries: [], todos: [{ id: 'bad-todo', date: '2026-10-29', text: '잘못된 할 일', done: '아니오' }] });
   await page.evaluate(value => localStorage.setItem('time-tracker-v1', value), raw);
   await page.reload();
+  // Restore the legacy form visibility after reload for this form-handler regression test.
+  await page.locator('#entryAdvancedFields').evaluate(el => { el.open = true; });
+  await page.locator('#entryForm').evaluate(el => { el.hidden = false; });
   await page.locator('.tools-menu summary').click();
 
   await expect(page.locator('#storageHealthStatus')).toContainText('읽기 전용 안전 모드');
@@ -2017,6 +2020,9 @@ test('Todo에서 예상 시간을 기본값으로 계획을 만들고 링크를 
   await page.reload();
   saved = await page.evaluate(() => JSON.parse(localStorage.getItem('time-tracker-v1')));
   expect(saved.entries.find(x => x.todoId === 'linked-todo')).toBeTruthy();
+  // This regression test intentionally exercises the legacy shared entry form.
+  await page.locator('#entryAdvancedFields').evaluate(el => { el.open = true; });
+  await page.locator('#entryForm').evaluate(el => { el.hidden = false; });
 
   await page.locator('[data-tab="record"]').click();
   await page.locator('[data-edit="' + plan.id + '"]').click();
