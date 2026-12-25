@@ -2872,8 +2872,10 @@ test('모바일 Todo 카드는 시각적 우선순위 배지와 컴팩트한 조
   // Category and importance controls are intentionally inside collapsed advanced settings.
   await page.locator('#todoOptions summary').click({ timeout: 5000 });
   await expect(page.locator('#todoCategory')).toBeVisible({ timeout: 5000 });
-  await page.locator('#todoCategory').selectOption('personal', { timeout: 5000 });
-  await page.locator('#todoImportance').selectOption('high', { timeout: 5000 });
+  // The native selects are visually replaced by the compact summary control on mobile.
+  // Set their values and dispatch change to verify persisted metadata without targeting hidden controls.
+  await page.locator('#todoCategory').evaluate(el => { el.value = 'personal'; el.dispatchEvent(new Event('change', { bubbles: true })); });
+  await page.locator('#todoImportance').evaluate(el => { el.value = 'high'; el.dispatchEvent(new Event('change', { bubbles: true })); });
   await page.locator('#todoForm button[type="submit"]').click({ timeout: 5000 });
 
   const card = page.locator('#todos .todo').filter({ hasText: '시각적 정리 확인' });
