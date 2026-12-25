@@ -8,7 +8,7 @@ function enhanceTimePickers(root=document){
   const hour=document.createElement('select');hour.className='time-12h-hour';hour.setAttribute('aria-label','시');hour.innerHTML=Array.from({length:12},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+'시</option>').join('');
   const minute=document.createElement('select');minute.className='time-12h-minute';minute.setAttribute('aria-label','분');minute.innerHTML=Array.from({length:60},(_,i)=>'<option value="'+String(i).padStart(2,'0')+'">'+String(i).padStart(2,'0')+'분</option>').join('');
   wrap.append(period,hour,minute);input.parentNode.insertBefore(wrap,input);input.classList.add('time-12h-native');input.dataset.time12hReady='true';
-  const syncFromValue=value=>{const match=/^(\\d{2}):(\\d{2})$/.exec(value||'');if(!match)return;const h=Number(match[1]);period.value=h>=12?'PM':'AM';hour.value=String(h%12||12);minute.value=match[2]};
+  const syncFromValue=value=>{const match=/^(\d{2}):(\d{2})$/.exec(value||'');if(!match)return;const h=Number(match[1]);period.value=h>=12?'PM':'AM';hour.value=String(h%12||12);minute.value=match[2]};
   const setFromPicker=()=>{const h=Number(hour.value)%12+(period.value==='PM'?12:0),value=String(h).padStart(2,'0')+':'+minute.value;nativeTimeValue.set.call(input,value);input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}))};
   const original=nativeTimeValue.get.call(input);syncFromValue(original||'09:00');
   Object.defineProperty(input,'value',{configurable:true,get(){return nativeTimeValue.get.call(this)},set(value){nativeTimeValue.set.call(this,value);syncFromValue(value)}});
