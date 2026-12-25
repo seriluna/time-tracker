@@ -16,6 +16,8 @@ test('구조적으로 잘못된 시간 기록은 원본을 보존하고 안전 �
   const raw = JSON.stringify({ entries: [null], todos: [] });
   await page.evaluate(value => localStorage.setItem('time-tracker-v1', value), raw);
   await page.reload();
+  await page.locator('#entryAdvancedFields').evaluate(el => { el.open = true; });
+  await page.locator('#entryForm').evaluate(el => { el.hidden = false; });
   await page.locator('.tools-menu summary').click();
 
   await expect(page.locator('#storageHealthStatus')).toContainText('읽기 전용 안전 모드');
@@ -139,6 +141,8 @@ test('할 일 추가, 완료 체크 및 새로고침 유지', async ({ page }) =
   await page.locator('#todos input[type="checkbox"]').check();
   await expect(page.locator('#todos .todo')).toHaveClass(/done/);
   await page.reload();
+  await page.locator('#entryAdvancedFields').evaluate(el => { el.open = true; });
+  await page.locator('#entryForm').evaluate(el => { el.hidden = false; });
   await page.locator('[data-tab="todo"]').click();
   await expect(page.locator('#todos .todo')).toHaveClass(/done/);
 });
@@ -1324,6 +1328,8 @@ test('저장 공간 오류가 나면 기존 기록을 덮어쓰지 않고 오류
   const originalRaw = JSON.stringify(original);
   await page.evaluate(raw => localStorage.setItem('time-tracker-v1', raw), originalRaw);
   await page.reload();
+  await page.locator('#entryAdvancedFields').evaluate(el => { el.open = true; });
+  await page.locator('#entryForm').evaluate(el => { el.hidden = false; });
 
   await page.evaluate(() => {
     const originalSetItem = Storage.prototype.setItem;
@@ -2574,6 +2580,8 @@ test('Life by Design 원본이 손상된 경우 시간 기록 저장이 기존 �
     localStorage.setItem('time-tracker-daily-design-v1', corrupt);
   }, { backup: preserved, corrupt: corruptRaw });
   await page.reload();
+  await page.locator('#entryAdvancedFields').evaluate(el => { el.open = true; });
+  await page.locator('#entryForm').evaluate(el => { el.hidden = false; });
   await page.locator('#name').fill('손상 데이터 상태에서 저장');
   await page.locator('#entryForm button[type="submit"]').click();
 
