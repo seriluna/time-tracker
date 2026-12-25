@@ -1265,3 +1265,8 @@ footer { color: var(--tt-muted); }
 .todo-template-panel>summary{cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-weight:700;list-style:none}
 .todo-template-panel>summary::-webkit-details-marker{display:none}
 .todo-template-panel[open]>summary{margin-bottom:12px}
+
+#todos .todo[draggable="true"]{cursor:grab;touch-action:pan-y}
+#todos .todo-dragging{opacity:.45;cursor:grabbing}
+#todos .todo-drop-target{outline:2px dashed var(--tt-accent,#a36b72);outline-offset:3px}
+#todos .todo-priority-badge{letter-spacing:.08em;font-weight:800}
