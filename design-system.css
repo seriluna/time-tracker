@@ -1275,3 +1275,7 @@ footer { color: var(--tt-muted); }
 .timeline-quick-clock select{min-width:0;padding-inline:5px}
 .todo-quick-subtask{display:grid;grid-template-columns:1fr;gap:5px;margin-top:8px}
 .todo-quick-subtask span{font-size:.82rem;color:var(--tt-muted,#777)}
+
+.time-12h-picker{display:grid;grid-template-columns:.9fr 1fr 1.15fr;gap:6px;min-width:0}
+.time-12h-picker select{min-width:0;width:100%;min-height:44px;padding:8px 6px;border:1px solid var(--tt-border,#ddd);border-radius:12px;background:#fff;color:inherit;font:inherit}
+.time-12h-native{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
