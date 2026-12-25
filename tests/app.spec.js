@@ -7,6 +7,8 @@ test.beforeEach(async ({ page }) => {
   });
   await page.goto('/');
   await page.locator('#entryAdvancedFields').evaluate(el => { el.open = true; });
+  // Keep legacy form-driven regression cases exercising the shared submit handler; the app ships it hidden.
+  await page.locator('#entryForm').evaluate(el => { el.hidden = false; });
 });
 
 
@@ -2840,4 +2842,4 @@ test('Todo 화면은 빠른 입력·필터·카드의 시각적 위계를 유지
 test('Todo optional schedule fields save and filter by planned date',async({page})=>{await page.locator('[data-tab="todo"]').click();await page.locator('#todoText').fill('예정 작업');await page.locator('#todoOptions summary').click();await page.locator('#todoDate').fill('2026-12-28');await page.locator('#todoStartTime').fill('14:30');await page.locator('#todoEstimate').fill('45');await page.locator('#todoForm button[type="submit"]').click();const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('time-tracker-v1')));expect(saved.todos[0]).toMatchObject({text:'예정 작업',dueDate:'2026-12-28',startTime:'14:30',estimatedMinutes:45});expect(saved.entries).toHaveLength(1);expect(saved.entries[0]).toMatchObject({date:'2026-12-28',start:'14:30',end:'15:15',kind:'planned'});await page.locator('#day').fill('2026-12-28');await page.locator('#day').dispatchEvent('change');await expect(page.locator('#todos')).toContainText('예정 작업')});
 test('Todo schedule fields are optional',async({page})=>{await page.locator('[data-tab="todo"]').click();await page.locator('#todoText').fill('날짜 없는 작업');await page.locator('#todoForm button[type="submit"]').click();const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('time-tracker-v1')));expect(saved.todos[0].dueDate).toBeUndefined();expect(saved.todos[0].startTime).toBeUndefined();expect(saved.todos[0].estimatedMinutes).toBeUndefined()});
 test('subtask importance and manual order are stored',async({page})=>{await page.locator('[data-tab="todo"]').click();await page.locator('#todoText').fill('상위 작업');await page.locator('#todoForm button[type="submit"]').click();const card=page.locator('#todos .todo').filter({hasText:'상위 작업'});await card.locator('details.todo-subtasks summary').click();await card.locator('[data-subtask-input]').fill('긴급 하위 작업');await card.locator('[data-subtask-importance]').selectOption('high');await card.locator('[data-subtask-add]').click();const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('time-tracker-v1')));expect(saved.todos[0].subtasks[0]).toMatchObject({text:'긴급 하위 작업',importance:'high',order:0})});
-test('legacy bottom entry form is hidden',async({page})=>{await expect(page.locator('#entryForm')).toBeHidden()});
+test('legacy bottom entry form is hidden',async({page})=>{await page.reload();await expect(page.locator('#entryForm')).toBeHidden()});
