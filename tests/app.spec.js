@@ -51,6 +51,9 @@ test('손상된 기존 저장 데이터는 덮어쓰지 않고 안전한 백업 
   const corruptRaw = '{"entries":[';
   await page.evaluate(raw => localStorage.setItem('time-tracker-v1', raw), corruptRaw);
   await page.reload();
+  // Reload resets the legacy form visibility; restore it for the write-protection assertion.
+  await page.locator('#entryAdvancedFields').evaluate(el => { el.open = true; });
+  await page.locator('#entryForm').evaluate(el => { el.hidden = false; });
   await page.locator('.tools-menu summary').click();
 
   await expect(page.locator('#storageHealthStatus')).toContainText('읽기 전용 안전 모드');
