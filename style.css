@@ -120,3 +120,5 @@ body{max-width:900px;padding:14px 12px 40px}
 .timeline-inline-edit{display:grid;gap:7px;margin:8px 0;padding:10px;border:1px solid #e6d5d8;border-radius:12px;background:#fffafa}
 .timeline-inline-times{display:grid;grid-template-columns:1fr 1fr;gap:7px}.timeline-inline-actions{display:flex;gap:7px}.timeline-inline-actions button{flex:1}
 @media(max-width:430px){.todo-actions{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.todo-actions button{min-width:0}}
+
+#entryForm[hidden]{display:none!important}
