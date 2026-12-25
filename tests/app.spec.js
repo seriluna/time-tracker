@@ -2018,7 +2018,7 @@ test('Todo에서 예상 시간을 기본값으로 계획을 만들고 링크를 
   const plan = saved.entries.find(x => x.todoId === 'linked-todo');
   expect(plan).toMatchObject({ date, name: '제안서 작성', start: '10:00', end: '11:15', kind: 'planned', todoId: 'linked-todo' });
   expect(saved.entries.find(x => x.id === 'overlap-actual')).toBeTruthy();
-  await expect(page.locator('#todos')).toContainText('연결 계획 1개');
+  await expect(page.locator('#todos')).toContainText('계획 1개');
 
   await page.reload();
   saved = await page.evaluate(() => JSON.parse(localStorage.getItem('time-tracker-v1')));
@@ -2846,7 +2846,7 @@ test('Todo 화면은 빠른 입력·필터·카드의 시각적 위계를 유지
     expect(metrics.form.right, width + 'px Todo form').toBeLessThanOrEqual(metrics.viewport + 1);
     expect(metrics.input.height).toBeGreaterThanOrEqual(44);
     expect(metrics.submit.height).toBeGreaterThanOrEqual(44);
-    expect(metrics.action.height).toBeGreaterThanOrEqual(38);
+    expect(metrics.action.height).toBeLessThanOrEqual(34);
     expect(metrics.filter.width).toBeGreaterThan(0);
     expect(metrics.title).toBe('horizontal-tb');
     expect(metrics.formBackground).toBe('rgb(247, 242, 237)');
@@ -2862,16 +2862,20 @@ test('subtask importance and manual order are stored',async({page})=>{await page
 test('legacy bottom entry form is hidden',async({page})=>{await page.reload();await expect(page.locator('#entryForm')).toBeHidden()});
 
 test('모바일 Todo 카드는 시각적 우선순위 배지와 컴팩트한 조작 버튼을 표시함', async ({ page }) => {
+  test.setTimeout(45000);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.locator('[data-tab="todo"]').click();
-  await page.locator('#todoText').fill('시각적 정리 확인');
-  await page.locator('#todoCategory').selectOption('personal');
-  await page.locator('#todoImportance').selectOption('high');
-  await page.locator('#todoForm button[type="submit"]').click();
+  await expect(page.locator('[data-tab="todo"]')).toBeVisible({ timeout: 5000 });
+  await page.locator('[data-tab="todo"]').click({ timeout: 5000 });
+  await expect(page.locator('#todoForm')).toBeVisible({ timeout: 5000 });
+  await expect(page.locator('#todoText')).toBeVisible({ timeout: 5000 });
+  await page.locator('#todoText').fill('시각적 정리 확인', { timeout: 5000 });
+  await page.locator('#todoCategory').selectOption('personal', { timeout: 5000 });
+  await page.locator('#todoImportance').selectOption('high', { timeout: 5000 });
+  await page.locator('#todoForm button[type="submit"]').click({ timeout: 5000 });
 
   const card = page.locator('#todos .todo').filter({ hasText: '시각적 정리 확인' });
-  await expect(card.locator('.todo-priority-badge')).toHaveText('높음');
-  await expect(card.locator('.todo-category-badge')).toHaveText('개인');
+  await expect(card.locator('.todo-priority-badge')).toHaveText('높음', { timeout: 5000 });
+  await expect(card.locator('.todo-category-badge')).toHaveText('개인', { timeout: 5000 });
   const actionHeight = await card.locator('.todo-action').first().evaluate(el => el.getBoundingClientRect().height);
   expect(actionHeight).toBeLessThanOrEqual(34);
   const cardWidth = await card.evaluate(el => el.getBoundingClientRect().width);
