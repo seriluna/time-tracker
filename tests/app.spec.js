@@ -2910,3 +2910,13 @@ test('기록·분석 화면은 모바일 폭에서 가로 넘침 없이 컴팩�
     }
   }
 });
+
+test('모든 시간 입력은 오전·오후 12시간 선택기로 표시하고 기존 24시간 값으로 유지함', async ({ page }) => {
+ await page.goto('/');
+ await expect(page.locator('.time-12h-picker').first()).toBeVisible();
+ await expect(page.locator('.time-12h-period').first()).toBeVisible();
+ await expect(page.locator('.time-12h-hour').first()).toBeVisible();
+ await expect(page.locator('.time-12h-minute').first()).toBeVisible();
+ const values=await page.locator('input[type="time"]').evaluateAll(inputs=>inputs.map(input=>input.value));
+ expect(values.every(value=>/^\\d{2}:\\d{2}$/.test(value))).toBeTruthy();
+});
