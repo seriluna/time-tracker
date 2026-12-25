@@ -2918,5 +2918,5 @@ test('모든 시간 입력은 오전·오후 12시간 선택기로 표시하고 
  await expect(page.locator('.time-12h-hour').first()).toBeVisible();
  await expect(page.locator('.time-12h-minute').first()).toBeVisible();
  const values=await page.locator('input[type="time"]').evaluateAll(inputs=>inputs.map(input=>input.value));
- expect(values.every(value=>/^\\d{2}:\\d{2}$/.test(value))).toBeTruthy();
+ expect(values.every(value=>/^\d{2}:\d{2}$/.test(value))).toBeTruthy();
 });
