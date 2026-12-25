@@ -7,6 +7,8 @@ test.beforeEach(async ({ page }) => {
   });
   await page.goto('/');
   await page.locator('#entryAdvancedFields').evaluate(el => { el.open = true; });
+  // Keep legacy form-driven regression cases exercising the shared submit handler; the app ships it hidden.
+  await page.locator('#entryForm').evaluate(el => { el.hidden = false; });
 });
 
 
@@ -14,6 +16,8 @@ test('구조적으로 잘못된 시간 기록은 원본을 보존하고 안전 �
   const raw = JSON.stringify({ entries: [null], todos: [] });
   await page.evaluate(value => localStorage.setItem('time-tracker-v1', value), raw);
   await page.reload();
+  await page.locator('#entryAdvancedFields').evaluate(el => { el.open = true; });
+  await page.locator('#entryForm').evaluate(el => { el.hidden = false; });
   await page.locator('.tools-menu summary').click();
 
   await expect(page.locator('#storageHealthStatus')).toContainText('읽기 전용 안전 모드');
@@ -27,6 +31,9 @@ test('구조적으로 잘못된 할 일은 원본을 보존하고 안전 모드�
   const raw = JSON.stringify({ entries: [], todos: [{ id: 'bad-todo', date: '2026-10-29', text: '잘못된 할 일', done: '아니오' }] });
   await page.evaluate(value => localStorage.setItem('time-tracker-v1', value), raw);
   await page.reload();
+  // Restore the legacy form visibility after reload for this form-handler regression test.
+  await page.locator('#entryAdvancedFields').evaluate(el => { el.open = true; });
+  await page.locator('#entryForm').evaluate(el => { el.hidden = false; });
   await page.locator('.tools-menu summary').click();
 
   await expect(page.locator('#storageHealthStatus')).toContainText('읽기 전용 안전 모드');
@@ -44,6 +51,9 @@ test('손상된 기존 저장 데이터는 덮어쓰지 않고 안전한 백업 
   const corruptRaw = '{"entries":[';
   await page.evaluate(raw => localStorage.setItem('time-tracker-v1', raw), corruptRaw);
   await page.reload();
+  // Reload resets the legacy form visibility; restore it for the write-protection assertion.
+  await page.locator('#entryAdvancedFields').evaluate(el => { el.open = true; });
+  await page.locator('#entryForm').evaluate(el => { el.hidden = false; });
   await page.locator('.tools-menu summary').click();
 
   await expect(page.locator('#storageHealthStatus')).toContainText('읽기 전용 안전 모드');
@@ -137,6 +147,8 @@ test('할 일 추가, 완료 체크 및 새로고침 유지', async ({ page }) =
   await page.locator('#todos input[type="checkbox"]').check();
   await expect(page.locator('#todos .todo')).toHaveClass(/done/);
   await page.reload();
+  await page.locator('#entryAdvancedFields').evaluate(el => { el.open = true; });
+  await page.locator('#entryForm').evaluate(el => { el.hidden = false; });
   await page.locator('[data-tab="todo"]').click();
   await expect(page.locator('#todos .todo')).toHaveClass(/done/);
 });
@@ -1322,6 +1334,8 @@ test('저장 공간 오류가 나면 기존 기록을 덮어쓰지 않고 오류
   const originalRaw = JSON.stringify(original);
   await page.evaluate(raw => localStorage.setItem('time-tracker-v1', raw), originalRaw);
   await page.reload();
+  await page.locator('#entryAdvancedFields').evaluate(el => { el.open = true; });
+  await page.locator('#entryForm').evaluate(el => { el.hidden = false; });
 
   await page.evaluate(() => {
     const originalSetItem = Storage.prototype.setItem;
@@ -2009,6 +2023,9 @@ test('Todo에서 예상 시간을 기본값으로 계획을 만들고 링크를 
   await page.reload();
   saved = await page.evaluate(() => JSON.parse(localStorage.getItem('time-tracker-v1')));
   expect(saved.entries.find(x => x.todoId === 'linked-todo')).toBeTruthy();
+  // This regression test intentionally exercises the legacy shared entry form.
+  await page.locator('#entryAdvancedFields').evaluate(el => { el.open = true; });
+  await page.locator('#entryForm').evaluate(el => { el.hidden = false; });
 
   await page.locator('[data-tab="record"]').click();
   await page.locator('[data-edit="' + plan.id + '"]').click();
@@ -2572,6 +2589,8 @@ test('Life by Design 원본이 손상된 경우 시간 기록 저장이 기존 �
     localStorage.setItem('time-tracker-daily-design-v1', corrupt);
   }, { backup: preserved, corrupt: corruptRaw });
   await page.reload();
+  await page.locator('#entryAdvancedFields').evaluate(el => { el.open = true; });
+  await page.locator('#entryForm').evaluate(el => { el.hidden = false; });
   await page.locator('#name').fill('손상 데이터 상태에서 저장');
   await page.locator('#entryForm button[type="submit"]').click();
 
@@ -2836,3 +2855,8 @@ test('Todo 화면은 빠른 입력·필터·카드의 시각적 위계를 유지
 
   expect(await page.evaluate(() => localStorage.getItem('time-tracker-v1'))).toBe(original);
 });
+
+test('Todo optional schedule fields save and filter by planned date',async({page})=>{await page.locator('[data-tab="todo"]').click();await page.locator('#todoText').fill('예정 작업');await page.locator('#todoOptions summary').click();await page.locator('#todoDate').fill('2026-12-28');await page.locator('#todoStartTime').fill('14:30');await page.locator('#todoEstimate').fill('45');await page.locator('#todoForm button[type="submit"]').click();const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('time-tracker-v1')));expect(saved.todos[0]).toMatchObject({text:'예정 작업',dueDate:'2026-12-28',startTime:'14:30',estimatedMinutes:45});expect(saved.entries).toHaveLength(1);expect(saved.entries[0]).toMatchObject({date:'2026-12-28',start:'14:30',end:'15:15',kind:'planned'});await page.locator('#day').fill('2026-12-28');await page.locator('#day').dispatchEvent('change');await expect(page.locator('#todos')).toContainText('예정 작업')});
+test('Todo schedule fields are optional',async({page})=>{await page.locator('[data-tab="todo"]').click();await page.locator('#todoText').fill('날짜 없는 작업');await page.locator('#todoForm button[type="submit"]').click();const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('time-tracker-v1')));expect(saved.todos[0].dueDate).toBeUndefined();expect(saved.todos[0].startTime).toBeUndefined();expect(saved.todos[0].estimatedMinutes).toBeUndefined()});
+test('subtask importance and manual order are stored',async({page})=>{await page.locator('[data-tab="todo"]').click();await page.locator('#todoText').fill('상위 작업');await page.locator('#todoForm button[type="submit"]').click();const card=page.locator('#todos .todo').filter({hasText:'상위 작업'});await card.locator('details.todo-subtasks summary').click();await card.locator('[data-subtask-input]').fill('긴급 하위 작업');await card.locator('[data-subtask-importance]').selectOption('high');await card.locator('[data-subtask-add]').click();const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('time-tracker-v1')));expect(saved.todos[0].subtasks[0]).toMatchObject({text:'긴급 하위 작업',importance:'high',order:0})});
+test('legacy bottom entry form is hidden',async({page})=>{await page.reload();await expect(page.locator('#entryForm')).toBeHidden()});
