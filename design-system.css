@@ -860,3 +860,397 @@ footer { color: var(--tt-muted); }
   #todoPanel .todo-discovery-tools { grid-template-columns: minmax(0, 1fr); }
   #todoForm .todo-options-fields { grid-template-columns: minmax(0, 1fr); }
 }
+
+
+/* Compact, glanceable Todo cards — smaller controls, stronger visual scanning. */
+#todos { gap: 8px; }
+#todos .todo {
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 7px 9px;
+  padding: 11px 12px;
+  border-radius: 13px;
+  box-shadow: 0 2px 8px rgba(89, 66, 53, .035);
+  border-left: 3px solid #D9A8A3;
+}
+#todos .todo.priority-high { border-left-color: #B96D68; }
+#todos .todo.priority-low { border-left-color: #B9C8B5; }
+#todos .todo.done { border-left-color: #B9C8B5; }
+#todos .todo.overdue { border-left-color: #B96D68; }
+#todos .todo > input[type="checkbox"] {
+  width: 18px; height: 18px; min-width: 18px; margin-top: 3px;
+}
+#todos .todo > .todo-content {
+  display: block;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.42;
+}
+#todos .todo-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+}
+#todos .todo-badges > span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 20px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 9px;
+  line-height: 1.2;
+  font-weight: 650;
+  white-space: nowrap;
+}
+#todos .todo-priority-badge { color: #8B5B45; background: #F5EBDD; }
+#todos .priority-high .todo-priority-badge { color: #9B514D; background: #F7E7E4; }
+#todos .priority-low .todo-priority-badge { color: #526B55; background: #EAF0E8; }
+#todos .todo-category-badge { color: #586C80; background: #EAF0F5; }
+#todos .category-personal .todo-category-badge { color: #875D75; background: #F2E9EF; }
+#todos .todo-date-badge { color: var(--tt-muted); background: #F4F1EC; }
+#todos .todo-meta { margin-top: 4px; font-size: 9px; }
+#todos .todo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+}
+#todos .todo-action {
+  flex: 0 0 auto;
+  width: auto;
+  min-height: 30px;
+  padding: 5px 9px;
+  border-radius: 8px;
+  font-size: 10px;
+  line-height: 1.15;
+}
+#todos .todo-subtasks {
+  padding-top: 5px;
+}
+#todos .todo-subtasks > summary {
+  min-height: 28px;
+  font-size: 11px;
+}
+#todos .todo-subtask-node {
+  margin: 5px 0;
+  padding: 6px 8px;
+  border: 1px solid var(--tt-border);
+  border-radius: 10px;
+  background: #FFFEFC;
+}
+#todos .todo-subtask-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+#todos .todo-subtask {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 11px;
+  line-height: 1.35;
+}
+#todos .todo-subtask input[type="checkbox"] {
+  width: 16px; height: 16px; min-width: 16px; margin: 0 5px 0 0;
+}
+#todos .todo-priority {
+  flex: 0 0 64px;
+  width: 64px;
+  min-height: 28px;
+  padding: 3px 5px;
+  font-size: 10px;
+}
+#todos .todo-subtask-row > button,
+#todos .todo-subtask-action {
+  flex: 0 0 auto;
+  min-width: 29px;
+  min-height: 29px;
+  width: auto;
+  padding: 4px 7px;
+  border-radius: 7px;
+  font-size: 10px;
+}
+#todos .todo-subtask-progress {
+  display: block;
+  margin: 5px 0 0 22px;
+  font-size: 9px;
+  color: var(--tt-muted);
+}
+#todos .todo-subtask-children > summary {
+  min-height: 26px;
+  font-size: 10px;
+}
+#todos .todo-subtask-add {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  margin-top: 6px;
+}
+#todos .todo-subtask-add input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 32px;
+  padding: 6px 8px;
+  font-size: 11px;
+}
+#todos .todo-subtask-add select {
+  flex: 0 0 64px;
+  min-height: 32px;
+  padding: 4px;
+  font-size: 10px;
+}
+#todos .todo-subtask-add button {
+  min-height: 32px;
+  padding: 5px 9px;
+  font-size: 10px;
+}
+#todos .todo-progress {
+  margin-top: 7px;
+  padding: 7px 9px;
+}
+@media (max-width: 430px) {
+  #todos .todo { padding: 10px; gap: 6px 8px; }
+  #todos .todo-actions { grid-template-columns: none; }
+  #todos .todo-action { min-height: 30px; font-size: 10px; }
+  #todos .todo-subtask-row { flex-wrap: nowrap; }
+  #todos .todo-subtask { flex-basis: auto; }
+  #todos .todo-subtask-row > button { min-height: 28px; min-width: 27px; }
+}
+@media (max-width: 360px) {
+  #todos .todo-priority { flex-basis: 56px; width: 56px; }
+  #todos .todo-subtask-row { flex-wrap: wrap; }
+  #todos .todo-subtask { flex-basis: 100%; }
+}
+
+
+/* Cross-screen polish — compact navigation, focused record cards, readable analytics. */
+.app-header {
+  align-items: center;
+  padding: 3px 2px 9px;
+}
+.brand .muted { font-size: 9px; letter-spacing: .16em; font-weight: 750; }
+.brand h1 { margin: 2px 0; font-size: 22px; letter-spacing: -.045em; }
+.header-subtitle { margin: 2px 0 0; color: var(--tt-muted); font-size: 11px; }
+.tools-menu > summary {
+  min-height: 34px;
+  padding: 7px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 650;
+}
+.datebar {
+  grid-template-columns: 36px minmax(0,1fr) 36px 54px;
+  gap: 6px;
+  margin: 8px 0 10px;
+}
+.datebar button, .datebar input {
+  min-height: 38px;
+  padding: 7px 8px;
+  border-radius: 10px;
+  font-size: 12px;
+}
+.tabs {
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--tt-border);
+  border-radius: 16px;
+  background: #F0E8E2;
+}
+.tabs button {
+  min-height: 40px;
+  padding: 8px 6px;
+  border: 0;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 650;
+}
+.tabs button.active { box-shadow: 0 2px 7px rgba(89,66,53,.13); }
+.undo-tools {
+  min-height: 38px;
+  margin: 8px 0;
+  padding: 6px 9px;
+  border-radius: 11px;
+  box-shadow: none;
+}
+.undo-tools button { min-height: 28px; padding: 5px 9px; border-radius: 8px; font-size: 10px; }
+.undo-tools p { font-size: 10px; line-height: 1.35; }
+.panel {
+  padding: 13px;
+  margin: 10px 0;
+  border-radius: 17px;
+}
+.panel > h2 { margin-top: 16px; font-size: 17px; }
+#recordPanel { padding: 10px; }
+#recordPanel .entries { gap: 7px; }
+#recordPanel .entry {
+  min-width: 0;
+  padding: 10px 11px;
+  border: 1px solid var(--tt-border);
+  border-radius: 12px;
+  background: var(--tt-surface);
+  box-shadow: 0 2px 8px rgba(89,66,53,.035);
+}
+#recordPanel .entrymain b { font-size: 13px; line-height: 1.4; }
+#recordPanel .entry .meta { margin-top: 3px; color: var(--tt-muted); font-size: 10px; line-height: 1.45; }
+#recordPanel .entry .duration {
+  color: var(--tt-primary);
+  font-size: 11px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+#recordPanel .entry > button {
+  min-height: 29px;
+  padding: 5px 9px;
+  border-radius: 8px;
+  font-size: 10px;
+  font-weight: 650;
+}
+#recordPanel .entry-select input,
+#recordPanel .bulk-entry-tools input { accent-color: var(--tt-primary); }
+#recordPanel .date-copy-tools,
+#recordPanel .bulk-entry-tools,
+#recordPanel .bulk-edit-tools {
+  border-color: var(--tt-border);
+  border-radius: 12px;
+}
+#recordPanel .advanced-panel {
+  border-radius: 13px;
+  box-shadow: none;
+}
+#recordPanel .advanced-panel > summary {
+  min-height: 42px;
+  padding: 10px 12px;
+  font-size: 12px;
+}
+#recordPanel .summary div {
+  min-height: 62px;
+  padding: 9px 8px;
+  border: 1px solid var(--tt-border);
+  border-radius: 11px;
+}
+#recordPanel .summary span { font-size: 10px; }
+#recordPanel .summary strong { font-size: 12px; font-variant-numeric: tabular-nums; }
+
+/* Analytics: make calendar and metrics feel like one calm dashboard. */
+#statsPanel { padding: 13px; }
+#statsPanel > h2 {
+  margin: 20px 0 7px;
+  padding-top: 2px;
+  font-size: 16px;
+  font-weight: 750;
+}
+#statsPanel > h2:first-child { margin-top: 2px; }
+#statsPanel > p.muted {
+  margin: 0 0 10px;
+  font-size: 11px;
+  line-height: 1.55;
+}
+#statsPanel .calendar-head {
+  margin: 9px 0;
+  padding: 8px 10px;
+  border: 1px solid var(--tt-border);
+  border-radius: 12px;
+  background: var(--tt-surface-muted);
+}
+#statsPanel .calendar-head button {
+  width: 32px;
+  min-height: 30px;
+  padding: 4px;
+  border-radius: 8px;
+  font-size: 15px;
+}
+#statsPanel .calendar-head strong { font-size: 13px; font-variant-numeric: tabular-nums; }
+#statsPanel .calendar-grid { gap: 4px; }
+#statsPanel .calendar-weekdays span { padding: 5px 0; color: var(--tt-muted); font-size: 10px; font-weight: 650; }
+#statsPanel .calendar-day {
+  min-height: 43px;
+  padding: 4px 1px;
+  gap: 2px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: #F7F3EF;
+}
+#statsPanel .calendar-day span { font-size: 11px; font-weight: 650; }
+#statsPanel .calendar-day small { font-size: 8px; }
+#statsPanel .calendar-day.recorded { background: #EAF0E8; }
+#statsPanel .calendar-day.achieved { background: var(--tt-primary); }
+#statsPanel .calendar-day.selected { outline: 2px solid var(--tt-primary); outline-offset: 1px; }
+#statsPanel .calendar-legend { gap: 12px; margin-top: 9px; font-size: 10px; }
+#statsPanel .statrow,
+#statsPanel .periodrow {
+  min-height: 39px;
+  padding: 9px 3px;
+  border-bottom: 1px solid #F0EAE4;
+  color: var(--tt-text);
+  font-size: 11px;
+}
+#statsPanel .statrow span:last-child,
+#statsPanel .periodrow span:last-child {
+  color: var(--tt-primary);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+#statsPanel .periodtotal {
+  margin: 7px 0;
+  padding: 10px 11px;
+  border: 1px solid var(--tt-border);
+  border-radius: 11px;
+  font-size: 11px;
+  font-weight: 700;
+}
+#statsPanel .comparison-meter {
+  margin: 8px 0;
+  padding: 10px 11px;
+  border: 1px solid var(--tt-border);
+  border-radius: 12px;
+  background: var(--tt-surface);
+}
+#statsPanel .comparison-meter .progress { height: 7px; margin: 7px 0; }
+#statsPanel .period-goal {
+  margin: 8px 0 12px;
+  padding: 12px;
+  border: 1px solid var(--tt-border);
+  border-radius: 13px;
+}
+#statsPanel .period-goal label { font-size: 11px; }
+#statsPanel .period-goal input {
+  width: 88px;
+  min-height: 35px;
+  padding: 6px 8px;
+  font-size: 13px;
+}
+#statsPanel .period-goal p { font-size: 10px; line-height: 1.45; }
+#statsPanel .period-goal .progress { height: 7px; }
+#statsPanel #stats,
+#statsPanel #comparison,
+#statsPanel #weekStats,
+#statsPanel #monthStats,
+#statsPanel #yearStats,
+#statsPanel #periodCategoryStats {
+  min-width: 0;
+}
+#statsPanel #stats > *,
+#statsPanel #comparison > *,
+#statsPanel #weekStats > *,
+#statsPanel #monthStats > *,
+#statsPanel #yearStats > *,
+#statsPanel #periodCategoryStats > * { max-width: 100%; }
+
+@media (max-width: 430px) {
+  body { padding-left: 10px; padding-right: 10px; }
+  .app-header { gap: 8px; }
+  .brand h1 { font-size: 20px; }
+  .header-subtitle { font-size: 10px; }
+  .tabs button { min-height: 38px; font-size: 12px; }
+  .panel { padding: 11px; }
+  #recordPanel .entry { padding: 9px; }
+  #recordPanel .entry > button { min-height: 28px; }
+  #statsPanel .calendar-day { min-height: 39px; }
+}
+@media (max-width: 360px) {
+  .datebar { grid-template-columns: 32px minmax(0,1fr) 32px 48px; gap: 4px; }
+  .datebar button, .datebar input { min-height: 35px; font-size: 11px; }
+  #statsPanel { padding: 9px; }
+  #statsPanel .calendar-grid { gap: 2px; }
+  #statsPanel .calendar-day { min-height: 35px; }
+}
