@@ -108,3 +108,5 @@ body{max-width:900px;padding:14px 12px 40px}
 .todo-category-filters{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 10px}
 .todo-category-filters span{font-size:12px;color:#737b90;margin-right:2px}
 .todo-category-filters button{padding:8px 12px;font-size:12px}
+
+.todo-schedule-fields[hidden]{display:none!important}
