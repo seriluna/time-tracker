@@ -2860,3 +2860,23 @@ test('Todo optional schedule fields save and filter by planned date',async({page
 test('Todo schedule fields are optional',async({page})=>{await page.locator('[data-tab="todo"]').click();await page.locator('#todoText').fill('날짜 없는 작업');await page.locator('#todoForm button[type="submit"]').click();const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('time-tracker-v1')));expect(saved.todos[0].dueDate).toBeUndefined();expect(saved.todos[0].startTime).toBeUndefined();expect(saved.todos[0].estimatedMinutes).toBeUndefined()});
 test('subtask importance and manual order are stored',async({page})=>{await page.locator('[data-tab="todo"]').click();await page.locator('#todoText').fill('상위 작업');await page.locator('#todoForm button[type="submit"]').click();const card=page.locator('#todos .todo').filter({hasText:'상위 작업'});await card.locator('details.todo-subtasks summary').click();await card.locator('[data-subtask-input]').fill('긴급 하위 작업');await card.locator('[data-subtask-importance]').selectOption('high');await card.locator('[data-subtask-add]').click();const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('time-tracker-v1')));expect(saved.todos[0].subtasks[0]).toMatchObject({text:'긴급 하위 작업',importance:'high',order:0})});
 test('legacy bottom entry form is hidden',async({page})=>{await page.reload();await expect(page.locator('#entryForm')).toBeHidden()});
+
+test('모바일 Todo 카드는 시각적 우선순위 배지와 컴팩트한 조작 버튼을 표시함', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator('[data-tab="todo"]').click();
+  await page.locator('#todoText').fill('시각적 정리 확인');
+  await page.locator('#todoCategory').selectOption('personal');
+  await page.locator('#todoImportance').selectOption('high');
+  await page.locator('#todoForm button[type="submit"]').click();
+
+  const card = page.locator('#todos .todo').filter({ hasText: '시각적 정리 확인' });
+  await expect(card.locator('.todo-priority-badge')).toHaveText('높음');
+  await expect(card.locator('.todo-category-badge')).toHaveText('개인');
+  const actionHeight = await card.locator('.todo-action').first().evaluate(el => el.getBoundingClientRect().height);
+  expect(actionHeight).toBeLessThanOrEqual(34);
+  const cardWidth = await card.evaluate(el => el.getBoundingClientRect().width);
+  const documentWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+  const viewportWidth = await page.evaluate(() => document.documentElement.clientWidth);
+  expect(documentWidth).toBeLessThanOrEqual(viewportWidth);
+  expect(cardWidth).toBeLessThanOrEqual(viewportWidth);
+});
