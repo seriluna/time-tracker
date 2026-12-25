@@ -2869,6 +2869,9 @@ test('모바일 Todo 카드는 시각적 우선순위 배지와 컴팩트한 조
   await expect(page.locator('#todoForm')).toBeVisible({ timeout: 5000 });
   await expect(page.locator('#todoText')).toBeVisible({ timeout: 5000 });
   await page.locator('#todoText').fill('시각적 정리 확인', { timeout: 5000 });
+  // Category and importance controls are intentionally inside collapsed advanced settings.
+  await page.locator('#todoOptions summary').click({ timeout: 5000 });
+  await expect(page.locator('#todoCategory')).toBeVisible({ timeout: 5000 });
   await page.locator('#todoCategory').selectOption('personal', { timeout: 5000 });
   await page.locator('#todoImportance').selectOption('high', { timeout: 5000 });
   await page.locator('#todoForm button[type="submit"]').click({ timeout: 5000 });
