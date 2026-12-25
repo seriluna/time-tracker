@@ -110,3 +110,13 @@ body{max-width:900px;padding:14px 12px 40px}
 .todo-category-filters button{padding:8px 12px;font-size:12px}
 
 .todo-schedule-fields[hidden]{display:none!important}
+
+.todo-schedule-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.todo-schedule-fields label{display:grid;gap:5px;font-size:11px;color:#697187}
+.todo-schedule-fields input{width:100%;min-width:0;padding:9px;font-size:13px}
+.todo{align-items:flex-start;flex-wrap:wrap}.todo-content{min-width:0}.todo-meta{display:block;line-height:1.55}
+.todo-priority{display:inline-flex;border-radius:999px;padding:2px 7px;font-size:10px;background:#f3f0ed;color:#76666a}
+.todo-subtask-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.todo-subtask-row .todo-subtask{min-width:0;flex:1 1 130px}
+.timeline-inline-edit{display:grid;gap:7px;margin:8px 0;padding:10px;border:1px solid #e6d5d8;border-radius:12px;background:#fffafa}
+.timeline-inline-times{display:grid;grid-template-columns:1fr 1fr;gap:7px}.timeline-inline-actions{display:flex;gap:7px}.timeline-inline-actions button{flex:1}
+@media(max-width:430px){.todo-actions{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.todo-actions button{min-width:0}}
