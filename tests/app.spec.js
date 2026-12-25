@@ -2880,3 +2880,32 @@ test('모바일 Todo 카드는 시각적 우선순위 배지와 컴팩트한 조
   expect(documentWidth).toBeLessThanOrEqual(viewportWidth);
   expect(cardWidth).toBeLessThanOrEqual(viewportWidth);
 });
+
+
+test('기록·분석 화면은 모바일 폭에서 가로 넘침 없이 컴팩트한 공통 UI를 유지함', async ({ page }) => {
+  for (const width of [320, 360, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/');
+    const viewportWidth = await page.evaluate(() => document.documentElement.clientWidth);
+    const documentWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(documentWidth, `record overflow at ${width}px`).toBeLessThanOrEqual(viewportWidth);
+
+    const navHeight = await page.locator('.tabs button').first().evaluate(el => el.getBoundingClientRect().height);
+    expect(navHeight).toBeLessThanOrEqual(44);
+
+    await page.locator('[data-tab="stats"]').click();
+    const statsOverflow = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(statsOverflow, `stats overflow at ${width}px`).toBeLessThanOrEqual(viewportWidth);
+
+    const calendarButtonHeight = await page.locator('.calendar-head button').first().evaluate(el => el.getBoundingClientRect().height);
+    expect(calendarButtonHeight).toBeLessThanOrEqual(36);
+
+    await page.locator('[data-tab="record"]').click();
+    const dateControls = page.locator('.datebar button');
+    const dateControlCount = await dateControls.count();
+    for (let i = 0; i < dateControlCount; i++) {
+      const height = await dateControls.nth(i).evaluate(el => el.getBoundingClientRect().height);
+      expect(height, `date control height at ${width}px`).toBeLessThanOrEqual(40);
+    }
+  }
+});
