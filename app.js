@@ -1,4 +1,23 @@
 (()=>{'use strict';
+const nativeTimeValue=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
+function enhanceTimePickers(root=document){
+ root.querySelectorAll('input[type="time"]:not([data-12h-ready])').forEach(input=>{
+  input.dataset.time24h='';input.dataset.originalType='time';
+  const wrap=document.createElement('div');wrap.className='time-12h-picker';wrap.setAttribute('role','group');wrap.setAttribute('aria-label',input.getAttribute('aria-label')||'시간 선택');
+  const period=document.createElement('select');period.className='time-12h-period';period.setAttribute('aria-label','오전 오후');period.innerHTML='<option value="AM">오전</option><option value="PM">오후</option>';
+  const hour=document.createElement('select');hour.className='time-12h-hour';hour.setAttribute('aria-label','시');hour.innerHTML=Array.from({length:12},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+'시</option>').join('');
+  const minute=document.createElement('select');minute.className='time-12h-minute';minute.setAttribute('aria-label','분');minute.innerHTML=Array.from({length:60},(_,i)=>'<option value="'+String(i).padStart(2,'0')+'">'+String(i).padStart(2,'0')+'분</option>').join('');
+  wrap.append(period,hour,minute);input.parentNode.insertBefore(wrap,input);input.classList.add('time-12h-native');input.dataset.time12hReady='true';
+  const syncFromValue=value=>{const match=/^(\\d{2}):(\\d{2})$/.exec(value||'');if(!match)return;const h=Number(match[1]);period.value=h>=12?'PM':'AM';hour.value=String(h%12||12);minute.value=match[2]};
+  const setFromPicker=()=>{const h=Number(hour.value)%12+(period.value==='PM'?12:0),value=String(h).padStart(2,'0')+':'+minute.value;nativeTimeValue.set.call(input,value);input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}))};
+  const original=nativeTimeValue.get.call(input);syncFromValue(original||'09:00');
+  Object.defineProperty(input,'value',{configurable:true,get(){return nativeTimeValue.get.call(this)},set(value){nativeTimeValue.set.call(this,value);syncFromValue(value)}});
+  [period,hour,minute].forEach(select=>select.addEventListener('change',setFromPicker));
+ });
+}
+enhanceTimePickers();
+const timePickerObserver=new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType===1){if(node.matches?.('input[type="time"]')||node.querySelector?.('input[type="time"]'))enhanceTimePickers(node)}})));
+timePickerObserver.observe(document.body,{childList:true,subtree:true});
 const $=id=>document.getElementById(id),KEY='time-tracker-v1',GOAL_KEY='time-tracker-daily-goal',WEEK_GOAL_KEY='time-tracker-week-goal',MONTH_GOAL_KEY='time-tracker-month-goal',TEMPLATE_KEY='time-tracker-templates',UNDO_KEY='time-tracker-undo-v1',TODO_CATEGORY_KEY='time-tracker-todo-category',TODO_IMPORTANCE_KEY='time-tracker-todo-importance',TODO_TEMPLATE_KEY='time-tracker-todo-templates';
 let editId=null,editTodoId=null,editTemplateId=null,todoFilter='all',todoView='list',todoCategoryFilter='all',todoImportanceFilter='all',todoSearchText='',selectedEntryIds=new Set(),copiedDayEntries=[],timelineFilter='all',s,goal=Number(localStorage.getItem(GOAL_KEY))||8,weekGoal=Number(localStorage.getItem(WEEK_GOAL_KEY))||40,monthGoal=Number(localStorage.getItem(MONTH_GOAL_KEY))||160;
 let dataLoadError=false,corruptedRaw=null;
