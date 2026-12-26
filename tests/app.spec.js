@@ -2658,6 +2658,8 @@ test('Todo 템플릿의 이름·내용·속성을 수정하고 하위 작업 구
   });
   await page.reload();
   await page.locator('[data-tab="todo"]').click();
+  const templatePanel = page.locator('.todo-template-panel');
+  if (!(await templatePanel.evaluate(el => el.open))) await templatePanel.locator('summary').click();
   const answers = ['수정 템플릿 이름', '수정된 작업', 'personal', 'high', '90', '수정된 하위 작업', '수정된 중첩 작업'];
   page.on('dialog', dialog => dialog.accept(answers.shift()));
   await page.locator('[data-todo-template-edit="editable-template"]').click();
