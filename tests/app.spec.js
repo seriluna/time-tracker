@@ -2658,6 +2658,8 @@ test('Todo 템플릿의 이름·내용·속성을 수정하고 하위 작업 구
   });
   await page.reload();
   await page.locator('[data-tab="todo"]').click();
+  const templatePanel = page.locator('.todo-template-panel');
+  if (!(await templatePanel.evaluate(el => el.open))) await templatePanel.locator('summary').click();
   const answers = ['수정 템플릿 이름', '수정된 작업', 'personal', 'high', '90', '수정된 하위 작업', '수정된 중첩 작업'];
   page.on('dialog', dialog => dialog.accept(answers.shift()));
   await page.locator('[data-todo-template-edit="editable-template"]').click();
@@ -2700,17 +2702,9 @@ test('Lifestyle Wellness 디자인 시스템이 기존 화면에 적용되고 �
 });
 
 
-test('기록 화면은 24시간 타임라인을 먼저 보여주고 Life by Design을 그 다음에 배치함', async ({ page }) => {
-  const order = await page.evaluate(() => {
-    const panel = document.querySelector('#recordPanel');
-    const timeline = panel.querySelector('#dayTimeline');
-    const life = panel.querySelector('#lifeByDesign');
-    return { timeline: [...panel.children].indexOf(timeline), life: [...panel.children].indexOf(life) };
-  });
-  expect(order.timeline).toBeGreaterThanOrEqual(0);
-  expect(order.life).toBeGreaterThan(order.timeline);
+test('기록 화면은 24시간 타임라인을 우선하고 별도 Life by Design 영역은 표시하지 않음', async ({ page }) => {
   await expect(page.locator('#dayTimeline')).toBeVisible();
-  await expect(page.locator('#lifeByDesign')).toBeAttached();
+  await expect(page.locator('#lifeByDesign')).toHaveCount(0);
 });
 
 
@@ -2917,4 +2911,16 @@ test('기록·분석 화면은 모바일 폭에서 가로 넘침 없이 컴팩�
       expect(height, `date control height at ${width}px`).toBeLessThanOrEqual(40);
     }
   }
+});
+
+test('모든 시간 입력은 오전·오후 12시간 선택기로 표시하고 기존 24시간 값으로 유지함', async ({ page }) => {
+ await page.goto('/');
+ await page.locator('#entryForm').evaluate(el => { el.hidden = false; el.removeAttribute('aria-hidden'); });
+ await expect(page.locator('.time-12h-picker:has(+ #start)')).toBeVisible();
+ await expect(page.locator('.time-12h-picker:has(+ #end)')).toBeVisible();
+ await expect(page.locator('.time-12h-picker:has(+ #start) .time-12h-period')).toBeVisible();
+ await expect(page.locator('.time-12h-picker:has(+ #start) .time-12h-hour')).toBeVisible();
+ await expect(page.locator('.time-12h-picker:has(+ #start) .time-12h-minute')).toBeVisible();
+ const values=await page.locator('#start, #end').evaluateAll(inputs=>inputs.map(input=>input.value));
+ expect(values.every(value=>/^\d{2}:\d{2}$/.test(value))).toBeTruthy();
 });

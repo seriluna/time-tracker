@@ -1254,3 +1254,28 @@ footer { color: var(--tt-muted); }
   #statsPanel .calendar-grid { gap: 2px; }
   #statsPanel .calendar-day { min-height: 35px; }
 }
+
+/* Streamlined timeline quick entry */
+.timeline-quick-form .timeline-quick-meta,.timeline-quick-form .timeline-quick-times{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.timeline-quick-form label{display:grid;gap:5px;font-size:.82rem;color:var(--tt-muted,#777)}
+.timeline-quick-form select,.timeline-quick-form input{min-width:0;width:100%;box-sizing:border-box}
+.timeline-quick-custom-duration-label{margin-top:8px}
+.timeline-quick-end-preview{margin:8px 0;color:var(--tt-muted,#777);font-size:.9rem}
+.timeline-quick-end-preview strong{color:var(--tt-text,#494745)}
+.todo-template-panel>summary{cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-weight:700;list-style:none}
+.todo-template-panel>summary::-webkit-details-marker{display:none}
+.todo-template-panel[open]>summary{margin-bottom:12px}
+
+#todos .todo[draggable="true"]{cursor:grab;touch-action:pan-y}
+#todos .todo-dragging{opacity:.45;cursor:grabbing}
+#todos .todo-drop-target{outline:2px dashed var(--tt-accent,#a36b72);outline-offset:3px}
+#todos .todo-priority-badge{letter-spacing:.08em;font-weight:800}
+
+.timeline-quick-clock{display:grid;grid-template-columns:.8fr 1fr 1fr;gap:5px}
+.timeline-quick-clock select{min-width:0;padding-inline:5px}
+.todo-quick-subtask{display:grid;grid-template-columns:1fr;gap:5px;margin-top:8px}
+.todo-quick-subtask span{font-size:.82rem;color:var(--tt-muted,#777)}
+
+.time-12h-picker{display:grid;grid-template-columns:.9fr 1fr 1.15fr;gap:6px;min-width:0}
+.time-12h-picker select{min-width:0;width:100%;min-height:44px;padding:8px 6px;border:1px solid var(--tt-border,#ddd);border-radius:12px;background:#fff;color:inherit;font:inherit}
+.time-12h-native{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
