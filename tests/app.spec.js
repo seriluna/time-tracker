@@ -1778,7 +1778,7 @@ test('Todo 예상 소요시간은 저장·수정·삭제되고 하위 작업 완
     const walk = items => (items || []).forEach(x => (x.subtasks || []).length ? walk(x.subtasks) : leaves.push(x));
     walk(item.subtasks);
     return {done: leaves.filter(x => x.done).length, leaves: leaves.map(x => ({id:x.id,text:x.text,done:x.done})), inputs: await page.locator(`#todos .todo[data-todo-sort="${todoId}"] input[data-subtask-check]`).evaluateAll(nodes => nodes.map(n => ({key:n.dataset.subtaskCheck,checked:n.checked})))};
-  }).toEqual({done: 1, leaves: expect.any(Array), inputs: expect.any(Array)});
+  }).toMatchObject({done: 1, leaves: [{text:'초안 작성',done:true},{text:'최종 검토',done:false}]});
   await expect(todo.locator('.todo-progress')).toContainText('진행률 50% · 완료 1/2');
   await todo.locator('input[data-subtask-check]').nth(1).check();
   await expect(todo.locator('.todo-progress')).toContainText('진행률 100% · 완료 2/2');
