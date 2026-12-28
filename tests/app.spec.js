@@ -2873,7 +2873,7 @@ test('모바일 Todo 카드는 시각적 우선순위 배지와 컴팩트한 조
   await page.locator('#todoForm button[type="submit"]').click({ timeout: 5000 });
 
   const card = page.locator('#todos .todo').filter({ hasText: '시각적 정리 확인' });
-  await expect(card.locator('.todo-priority-badge')).toHaveText('높음', { timeout: 5000 });
+  await expect(card.locator('.todo-priority-badge')).toHaveText('★★★', { timeout: 5000 });
   await expect(card.locator('.todo-category-badge')).toHaveText('개인', { timeout: 5000 });
   const actionHeight = await card.locator('.todo-action').first().evaluate(el => el.getBoundingClientRect().height);
   expect(actionHeight).toBeLessThanOrEqual(34);
