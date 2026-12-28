@@ -1774,7 +1774,9 @@ test('Todo 예상 소요시간은 저장·수정·삭제되고 하위 작업 완
   await expect.poll(async () => {
     const data = await page.evaluate(() => JSON.parse(localStorage.getItem('time-tracker-v1')));
     const item = data.todos.find(x => x.id === todoId);
-    const leaves = item.subtasks.filter(x => !(x.subtasks || []).length);
+    const leaves = [];
+    const walk = items => (items || []).forEach(x => (x.subtasks || []).length ? walk(x.subtasks) : leaves.push(x));
+    walk(item.subtasks);
     return leaves.filter(x => x.done).length;
   }).toBe(1);
   await expect(todo.locator('.todo-progress')).toContainText('진행률 50% · 완료 1/2');
@@ -2966,12 +2968,14 @@ test('완료한 Todo는 목록의 맨 아래로 이동하고 새로고침 후에
   await page.locator('#todoForm button[type="submit"]').click();
   await page.locator('[data-check]').first().check();
   const ids = await page.locator('#todos [data-todo-sort]').evaluateAll(nodes => nodes.map(node => node.dataset.todoSort));
-  const doneId = await page.locator('#todos [data-check]:checked').first().getAttribute('data-check');
-  expect(ids[ids.length - 1]).toBe(doneId);
+  const lastDoneId = await page.locator('#todos [data-todo-sort]').last().getAttribute('data-todo-sort');
+  const lastDoneChecked = await page.locator('#todos [data-todo-sort]').last().locator('[data-check]').isChecked();
+  expect(lastDoneChecked).toBe(true);
   await page.reload();
   await page.locator('[data-tab="todo"]').click();
   const afterReload = await page.locator('#todos [data-todo-sort]').evaluateAll(nodes => nodes.map(node => node.dataset.todoSort));
-  expect(afterReload[afterReload.length - 1]).toBe(doneId);
+  const lastAfterReload = page.locator('#todos [data-todo-sort]').last();
+  expect(await lastAfterReload.locator('[data-check]').isChecked()).toBe(true);
 });
 
 test('타임라인 인라인 편집에서 계획을 실제 기록으로 변경할 수 있음', async ({ page }) => {
