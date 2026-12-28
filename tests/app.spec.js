@@ -2104,6 +2104,8 @@ test('예상 시간이 없는 Todo는 60분 계획을 만들고 24시간 초과 
 
 
 test('Todo 템플릿은 예상 시간과 중첩 하위 작업을 저장하고 새 ID로 선택 날짜에 불러옴', async ({ page }) => {
+  await page.locator('[data-tab="todo"]').click();
+  await page.locator('.todo-template-panel').evaluate(el => { el.open = true; });
   const today = await page.locator('#day').inputValue();
   await page.evaluate(date => localStorage.setItem('time-tracker-v1', JSON.stringify({
     entries: [],
@@ -2164,6 +2166,8 @@ test('Todo 템플릿은 예상 시간과 중첩 하위 작업을 저장하고 �
 });
 
 test('Todo 템플릿은 새로고침 후 유지되고 삭제해도 기존 Todo 데이터는 변경하지 않음', async ({ page }) => {
+  await page.locator('[data-tab="todo"]').click();
+  await page.locator('.todo-template-panel').evaluate(el => { el.open = true; });
   await page.locator('[data-tab="todo"]').click();
   await page.locator('#todoText').fill('반복 업무');
   await page.locator('#todoSubmit').click();
