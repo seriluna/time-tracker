@@ -321,10 +321,38 @@ let subtaskSwipeStart=null;
 document.addEventListener('pointerdown',e=>{const row=e.target.closest('.todo-subtask-row');if(!row||e.pointerType!=='touch')return;subtaskSwipeStart={row,x:e.clientX,y:e.clientY}});
 document.addEventListener('pointerup',e=>{if(!subtaskSwipeStart)return;const {row,x,y}=subtaskSwipeStart;subtaskSwipeStart=null;const dx=e.clientX-x,dy=e.clientY-y;if(dx<-45&&Math.abs(dx)>Math.abs(dy)*1.3){document.querySelectorAll('.todo-subtask-row.is-delete-revealed').forEach(el=>el.classList.remove('is-delete-revealed'));row.classList.add('is-delete-revealed')}else if(dx>45)row.classList.remove('is-delete-revealed')});
 document.addEventListener('click',e=>{if(!e.target.closest('.todo-subtask-row'))document.querySelectorAll('.todo-subtask-row.is-delete-revealed').forEach(el=>el.classList.remove('is-delete-revealed'))});
-let draggedTimelineEntryId=null;
+let draggedTimelineEntryId=null,timelinePointerDrag=null,timelinePressTimer=null;
+function moveTimelineEntry(entryId,row){
+ const item=s.entries.find(x=>x.id===entryId);if(!item||!row)return;
+ const hour=Number(row.dataset.hour),duration=dur(item),start=hour*60,finish=start+duration;
+ if(finish>1440){alert('기록이 다음 날로 넘어가므로 이 위치로 이동할 수 없습니다.');return}
+ const collision=s.entries.some(x=>x.id!==item.id&&x.date===item.date&&x.kind===item.kind&&start<min(x.end)&&finish>min(x.start));
+ if(collision){alert('같은 종류의 다른 기록과 시간이 겹쳐 이동할 수 없습니다.');return}
+ item.start=String(Math.floor(start/60)).padStart(2,'0')+':'+String(start%60).padStart(2,'0');item.end=String(Math.floor(finish/60)).padStart(2,'0')+':'+String(finish%60).padStart(2,'0');if(save())render();
+}
 document.addEventListener('dragstart',e=>{const item=e.target.closest('[data-timeline-entry]');if(!item)return;draggedTimelineEntryId=item.dataset.timelineEntry;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('application/x-timeline-entry',draggedTimelineEntryId)});
 document.addEventListener('dragover',e=>{if(draggedTimelineEntryId&&e.target.closest('.timeline-hour'))e.preventDefault()});
-document.addEventListener('drop',e=>{const row=e.target.closest('.timeline-hour');if(!row||!draggedTimelineEntryId)return;const item=s.entries.find(x=>x.id===draggedTimelineEntryId);draggedTimelineEntryId=null;if(!item)return;e.preventDefault();const hour=Number(row.dataset.hour),duration=dur(item),start=hour*60,finish=start+duration;if(finish>1440){alert('기록이 다음 날로 넘어가므로 이 위치로 이동할 수 없습니다.');return}const collision=s.entries.some(x=>x.id!==item.id&&x.date===item.date&&x.kind===item.kind&&start<min(x.end)&&finish>min(x.start));if(collision){alert('같은 종류의 다른 기록과 시간이 겹쳐 이동할 수 없습니다.');return}item.start=String(Math.floor(start/60)).padStart(2,'0')+':'+String(start%60).padStart(2,'0');item.end=String(Math.floor(finish/60)).padStart(2,'0')+':'+String(finish%60).padStart(2,'0');if(save())render()});
+document.addEventListener('drop',e=>{const row=e.target.closest('.timeline-hour');if(!row||!draggedTimelineEntryId)return;e.preventDefault();const id=draggedTimelineEntryId;draggedTimelineEntryId=null;moveTimelineEntry(id,row)});
+document.addEventListener('pointerdown',e=>{
+ const item=e.target.closest('[data-timeline-entry]');if(!item||e.pointerType!=='touch')return;
+ timelinePointerDrag={id:item.dataset.timelineEntry,x:e.clientX,y:e.clientY,active:false};
+ timelinePressTimer=setTimeout(()=>{if(!timelinePointerDrag)return;timelinePointerDrag.active=true;item.classList.add('is-dragging');item.setPointerCapture?.(e.pointerId);},280);
+});
+document.addEventListener('pointermove',e=>{
+ if(!timelinePointerDrag)return;
+ if(!timelinePointerDrag.active){if(Math.abs(e.clientY-timelinePointerDrag.y)>10||Math.abs(e.clientX-timelinePointerDrag.x)>10){clearTimeout(timelinePressTimer);timelinePointerDrag=null}return}
+ e.preventDefault();const row=document.elementFromPoint(e.clientX,e.clientY)?.closest('.timeline-hour');
+ document.querySelectorAll('.timeline-hour.is-drop-target').forEach(x=>x.classList.remove('is-drop-target'));row?.classList.add('is-drop-target');
+});
+document.addEventListener('pointerup',e=>{
+ if(!timelinePointerDrag)return;clearTimeout(timelinePressTimer);
+ const drag=timelinePointerDrag;timelinePointerDrag=null;
+ document.querySelectorAll('.timeline-item.is-dragging').forEach(x=>x.classList.remove('is-dragging'));
+ const row=document.elementFromPoint(e.clientX,e.clientY)?.closest('.timeline-hour');
+ document.querySelectorAll('.timeline-hour.is-drop-target').forEach(x=>x.classList.remove('is-drop-target'));
+ if(drag.active&&row)moveTimelineEntry(drag.id,row);
+});
+document.addEventListener('pointercancel',()=>{clearTimeout(timelinePressTimer);timelinePointerDrag=null;document.querySelectorAll('.timeline-item.is-dragging,.timeline-hour.is-drop-target').forEach(x=>x.classList.remove('is-dragging','is-drop-target'))});
 document.addEventListener('dragstart',e=>{const node=e.target.closest('[data-subtask-node]');if(!node)return;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('application/x-todo-subtask',node.dataset.subtaskNode)});
 document.addEventListener('dragover',e=>{if(e.target.closest('[data-subtask-node]'))e.preventDefault()});
 document.addEventListener('drop',e=>{const target=e.target.closest('[data-subtask-node]');if(!target)return;const raw=e.dataTransfer.getData('application/x-todo-subtask');if(!raw)return;e.preventDefault();const [todoId,sourceId,parentId]=raw.split('|'),[targetTodo,targetId,targetParent]=target.dataset.subtaskNode.split('|');if(todoId!==targetTodo||parentId!==targetParent||sourceId===targetId)return;const todo=s.todos.find(x=>x.id===todoId);if(!todo)return;const findParent=(items,id)=>id==='root'?todo:(items||[]).reduce((found,x)=>found||(x.id===id?x:findParent(x.subtasks,id)),null),parent=findParent(todo.subtasks,parentId);if(!parent||!Array.isArray(parent.subtasks))return;const source=parent.subtasks.find(x=>x.id===sourceId),dest=parent.subtasks.find(x=>x.id===targetId);if(!source||!dest||(source.importance||'medium')!==(dest.importance||'medium'))return;const from=parent.subtasks.indexOf(source),to=parent.subtasks.indexOf(dest);parent.subtasks.splice(from,1);parent.subtasks.splice(to,0,source);parent.subtasks.forEach((x,i)=>x.order=i);if(save())render()});
