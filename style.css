@@ -129,3 +129,5 @@ body{max-width:900px;padding:14px 12px 40px}
 .todo-subtask-inline-input{min-width:0;flex:1;width:100%;padding:9px 10px;border:1px solid var(--accent,#a36d76);border-radius:9px;font:inherit;background:#fff}
 .todo-subtask-delete{flex:0 0 auto;transition:opacity .16s ease,transform .16s ease}
 @media(max-width:700px){.todo-subtask-delete{opacity:0;pointer-events:none;transform:translateX(8px)}.todo-subtask-row.is-delete-revealed .todo-subtask-delete{opacity:1;pointer-events:auto;transform:translateX(0)}}
+
+.timeline-item[draggable="true"]{cursor:grab;touch-action:pan-y}.timeline-item[draggable="true"]:active{cursor:grabbing}
