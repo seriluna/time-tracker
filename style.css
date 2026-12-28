@@ -131,3 +131,8 @@ body{max-width:900px;padding:14px 12px 40px}
 @media(max-width:700px){.todo-subtask-delete{opacity:0;pointer-events:none;transform:translateX(8px)}.todo-subtask-row.is-delete-revealed .todo-subtask-delete{opacity:1;pointer-events:auto;transform:translateX(0)}}
 
 .timeline-item[draggable="true"]{cursor:grab;touch-action:pan-y}.timeline-item[draggable="true"]:active{cursor:grabbing}
+
+/* Touch drag for timeline records: long-press then move to an hour row */
+.timeline-item{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.timeline-item.is-dragging{opacity:.55;outline:2px dashed var(--accent,#a36d76);touch-action:none}
+.timeline-hour.is-drop-target .timeline-slot{outline:2px solid var(--accent,#a36d76);outline-offset:-2px;background:rgba(180,130,140,.10)}
