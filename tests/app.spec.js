@@ -2947,3 +2947,33 @@ test('모든 시간 입력은 오전·오후 12시간 선택기로 표시하고 
  const values=await page.locator('#start, #end').evaluateAll(inputs=>inputs.map(input=>input.value));
  expect(values.every(value=>/^\d{2}:\d{2}$/.test(value))).toBeTruthy();
 });
+
+
+test('완료한 Todo는 목록의 맨 아래로 이동하고 새로고침 후에도 유지됨', async ({ page }) => {
+  await page.locator('[data-tab="todo"]').click();
+  await page.locator('#todoText').fill('먼저 할 일');
+  await page.locator('#todoForm button[type="submit"]').click();
+  await page.locator('#todoText').fill('나중 할 일');
+  await page.locator('#todoForm button[type="submit"]').click();
+  await page.locator('[data-check]').first().check();
+  const ids = await page.locator('#todos [data-todo-sort]').evaluateAll(nodes => nodes.map(node => node.dataset.todoSort));
+  const doneId = await page.locator('#todos [data-check]:checked').getAttribute('data-check');
+  expect(ids[ids.length - 1]).toBe(doneId);
+  await page.reload();
+  await page.locator('[data-tab="todo"]').click();
+  const afterReload = await page.locator('#todos [data-todo-sort]').evaluateAll(nodes => nodes.map(node => node.dataset.todoSort));
+  expect(afterReload[afterReload.length - 1]).toBe(doneId);
+});
+
+test('타임라인 인라인 편집에서 계획을 실제 기록으로 변경할 수 있음', async ({ page }) => {
+  await page.locator('#name').fill('계획에서 실제로');
+  await page.locator('#start').fill('09:00');
+  await page.locator('#end').fill('09:30');
+  await page.locator('#kind').selectOption('planned');
+  await page.locator('#entryForm button[type="submit"]').click();
+  await page.locator('[data-timeline-entry]').first().click();
+  await page.locator('.timeline-inline-kind').selectOption('actual');
+  await page.locator('.timeline-inline-actions button[type="submit"]').click();
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('time-tracker-v1')));
+  expect(saved.entries.find(entry => entry.name === '계획에서 실제로').kind).toBe('actual');
+});
