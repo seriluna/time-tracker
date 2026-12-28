@@ -1770,7 +1770,8 @@ test('Todo 예상 소요시간은 저장·수정·삭제되고 하위 작업 완
   await page.locator(`[data-subtask-add="${todoId}|root"]`).click();
 
   await expect(todo.locator('.todo-progress')).toContainText('진행률 0% · 완료 0/2');
-  await todo.locator('input[data-subtask-check]').first().check();
+  const draftCheck = page.locator(`input[data-subtask-check="${todoId}|${saved.todos.find(x => x.id === todoId).subtasks[0].id}"]`);
+  await draftCheck.check();
   await expect.poll(async () => {
     const data = await page.evaluate(() => JSON.parse(localStorage.getItem('time-tracker-v1')));
     const item = data.todos.find(x => x.id === todoId);
@@ -1780,7 +1781,8 @@ test('Todo 예상 소요시간은 저장·수정·삭제되고 하위 작업 완
     return {done: leaves.filter(x => x.done).length, leaves: leaves.map(x => ({id:x.id,text:x.text,done:x.done})), inputs: await page.locator(`#todos .todo[data-todo-sort="${todoId}"] input[data-subtask-check]`).evaluateAll(nodes => nodes.map(n => ({key:n.dataset.subtaskCheck,checked:n.checked})))};
   }).toMatchObject({done: 1, leaves: [{text:'초안 작성',done:true},{text:'최종 검토',done:false}]});
   await expect(todo.locator('.todo-progress')).toContainText('진행률 50% · 완료 1/2');
-  await todo.locator('input[data-subtask-check]').nth(1).check();
+  const reviewId = (await page.evaluate(id => JSON.parse(localStorage.getItem('time-tracker-v1')).todos.find(x => x.id === id).subtasks.find(x => x.text === '최종 검토').id, todoId));
+  await page.locator(`input[data-subtask-check="${todoId}|${reviewId}"]`).check();
   await expect(todo.locator('.todo-progress')).toContainText('진행률 100% · 완료 2/2');
   await expect(todo).toContainText('예상 1시간 30분');
 
