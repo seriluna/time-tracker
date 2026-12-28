@@ -2128,6 +2128,7 @@ test('Todo 템플릿은 예상 시간과 중첩 하위 작업을 저장하고 �
   })), today);
   await page.reload();
   await page.locator('[data-tab="todo"]').click();
+  await page.locator('.todo-template-panel').evaluate(el => { el.open = true; });
 
   page.once('dialog', dialog => dialog.accept('주간 리포트 템플릿'));
   await page.locator('[data-todo-template-save="template-source"]').click();
@@ -2176,6 +2177,7 @@ test('Todo 템플릿은 새로고침 후 유지되고 삭제해도 기존 Todo �
   await page.locator('[data-todo-template-save="' + todoId + '"]').click();
   await page.reload();
   await page.locator('[data-tab="todo"]').click();
+  await page.locator('.todo-template-panel').evaluate(el => { el.open = true; });
   await expect(page.locator('#todoTemplates')).toContainText('반복 업무 템플릿');
   const templateId = await page.evaluate(() => JSON.parse(localStorage.getItem('time-tracker-todo-templates'))[0].id);
   page.once('dialog', dialog => dialog.accept());
@@ -2518,6 +2520,7 @@ test('Life by Design은 320px 모바일 화면에서 가로 넘침이 없음', a
   await page.locator('.advanced-panel').evaluate(el => { el.open = true; });
   await page.setViewportSize({ width: 320, height: 740 });
   await page.reload();
+  await page.locator('.advanced-panel').evaluate(el => { el.open = true; });
   const sizes = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, document: document.documentElement.scrollWidth }));
   expect(sizes.document).toBeLessThanOrEqual(sizes.viewport);
   await expect(page.locator('#lifeByDesign')).toBeVisible();
@@ -2533,6 +2536,7 @@ test('Life by Design 자동 저장은 기존 time-tracker-v1 시간 기록과 To
   };
   await page.evaluate(value => localStorage.setItem('time-tracker-v1', JSON.stringify(value)), original);
   await page.reload();
+  await page.locator('.advanced-panel').evaluate(el => { el.open = true; });
   const before = await page.evaluate(() => localStorage.getItem('time-tracker-v1'));
   await page.locator('#ld-morning-priority').fill('새로운 하루의 핵심');
   const after = await page.evaluate(() => localStorage.getItem('time-tracker-v1'));
