@@ -1649,8 +1649,11 @@ test('Todo 하위 작업은 여러 단계로 추가·수정·완료·삭제되�
   await page.locator(`[data-subtask-check="${root}|${grandchild}"]`).check();
   saved = await page.evaluate(() => JSON.parse(localStorage.getItem('time-tracker-v1')));
   expect(saved.todos.find(x => x.id === root).subtasks[0].subtasks[0].subtasks[0].done).toBe(true);
-  page.once('dialog', dialog => dialog.accept('시장 가격 비교'));
-  await page.locator(`[data-subtask-edit="${root}|${child}"]`).click();
+  const inlineName = page.locator(`[data-subtask-edit-inline="${root}|${child}"]`);
+  await inlineName.click();
+  const inlineInput = page.locator('.todo-subtask-inline-input');
+  await inlineInput.fill('시장 가격 비교');
+  await inlineInput.press('Enter');
   await expect(page.locator('#todos')).toContainText('시장 가격 비교');
   await expect(page.locator('#todos')).toContainText('가격 비교');
 
@@ -1768,6 +1771,12 @@ test('Todo 예상 소요시간은 저장·수정·삭제되고 하위 작업 완
 
   await expect(todo.locator('.todo-progress')).toContainText('진행률 0% · 완료 0/2');
   await todo.locator('input[data-subtask-check]').first().check();
+  await expect.poll(async () => {
+    const data = await page.evaluate(() => JSON.parse(localStorage.getItem('time-tracker-v1')));
+    const item = data.todos.find(x => x.id === todoId);
+    const leaves = item.subtasks.filter(x => !(x.subtasks || []).length);
+    return leaves.filter(x => x.done).length;
+  }).toBe(1);
   await expect(todo.locator('.todo-progress')).toContainText('진행률 50% · 완료 1/2');
   await todo.locator('input[data-subtask-check]').nth(1).check();
   await expect(todo.locator('.todo-progress')).toContainText('진행률 100% · 완료 2/2');
@@ -2957,7 +2966,7 @@ test('완료한 Todo는 목록의 맨 아래로 이동하고 새로고침 후에
   await page.locator('#todoForm button[type="submit"]').click();
   await page.locator('[data-check]').first().check();
   const ids = await page.locator('#todos [data-todo-sort]').evaluateAll(nodes => nodes.map(node => node.dataset.todoSort));
-  const doneId = await page.locator('#todos [data-check]:checked').getAttribute('data-check');
+  const doneId = await page.locator('#todos [data-check]:checked').first().getAttribute('data-check');
   expect(ids[ids.length - 1]).toBe(doneId);
   await page.reload();
   await page.locator('[data-tab="todo"]').click();
@@ -2971,7 +2980,9 @@ test('타임라인 인라인 편집에서 계획을 실제 기록으로 변경�
   await page.locator('#end').fill('09:30');
   await page.locator('#kind').selectOption('planned');
   await page.locator('#entryForm button[type="submit"]').click();
-  await page.locator('[data-timeline-entry]').first().click();
+  await page.locator('#entryForm').evaluate(el => { el.hidden = true; el.setAttribute('aria-hidden', 'true'); });
+  await page.locator('[data-timeline-entry]').filter({ hasText: '계획에서 실제로' }).click();
+  await expect(page.locator('.timeline-inline-kind')).toBeVisible();
   await page.locator('.timeline-inline-kind').selectOption('actual');
   await page.locator('.timeline-inline-actions button[type="submit"]').click();
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('time-tracker-v1')));
