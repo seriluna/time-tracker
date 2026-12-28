@@ -2996,3 +2996,18 @@ test('타임라인 인라인 편집에서 계획을 실제 기록으로 변경�
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('time-tracker-v1')));
   expect(saved.entries.find(entry => entry.name === '계획에서 실제로').kind).toBe('actual');
 });
+
+
+test('타임라인 기록은 드래그로 다른 시간대로 이동하고 소요시간을 유지함', async ({ page }) => {
+  await page.locator('#name').fill('드래그 이동 테스트');
+  await page.locator('#start').fill('09:00');
+  await page.locator('#end').fill('09:30');
+  await page.locator('#kind').selectOption('actual');
+  await page.locator('#entryForm button[type="submit"]').click();
+  const item = page.locator('[data-timeline-entry]').filter({hasText:'드래그 이동 테스트'});
+  await item.dragTo(page.locator('.timeline-hour[data-hour="11"] .timeline-slot'));
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('time-tracker-v1')));
+  const entry = saved.entries.find(x => x.name === '드래그 이동 테스트');
+  expect(entry.start).toBe('11:00');
+  expect(entry.end).toBe('11:30');
+});
