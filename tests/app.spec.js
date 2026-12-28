@@ -272,8 +272,9 @@ test('타임라인의 더하기 버튼으로 해당 시간 기록을 바로 시�
   await page.locator('[data-add-hour="14"]').click();
   const form = page.locator('.timeline-quick-form');
   await expect(form).toBeVisible();
-  await expect(form.locator('.timeline-quick-start')).toHaveValue('14:00');
-  await expect(form.locator('.timeline-quick-end')).toHaveValue('15:00');
+  await expect(form.locator('.timeline-quick-hour')).toHaveValue('2');
+  await expect(form.locator('.timeline-quick-period')).toHaveValue('PM');
+  await expect(form.locator('.timeline-quick-end-text')).toHaveText('15:00');
   await expect(form.locator('.timeline-quick-name')).toBeFocused();
 });
 test('작은 모바일 화면에서 가로 넘침이 없음', async ({ page }) => {
@@ -1491,9 +1492,11 @@ test('타임라인 +는 해당 시간대의 마지막 종료 시각부터 시작
   await page.locator('#entryForm button[type="submit"]').click();
   await page.locator('[data-timeline-filter="planned"]').click();
   await page.locator('[data-add-hour="06"]').click();
-  await expect(page.locator('.timeline-quick-start')).toHaveValue('06:20');
+  await expect(page.locator('.timeline-quick-hour')).toHaveValue('6');
+  await expect(page.locator('.timeline-quick-minute')).toHaveValue('20');
   await page.locator('.timeline-quick-name').fill('계획 이어서');
-  await page.locator('.timeline-quick-end').fill('06:40');
+  await page.locator('.timeline-quick-duration').selectOption('custom');
+  await page.locator('.timeline-quick-custom-duration').fill('20');
   page.once('dialog', dialog => dialog.accept());
   await page.locator('.timeline-quick-actions button[type="submit"]').click();
   await expect(page.locator('#entries')).toContainText('계획 이어서');
@@ -1516,8 +1519,10 @@ test('전체 타임라인 +에서는 계획/실제를 선택할 수 있고 서�
   await expect(page.locator('.timeline-quick-kind')).toBeVisible();
   await page.locator('.timeline-quick-name').fill('겹치는 계획');
   await page.locator('.timeline-quick-kind').selectOption('planned');
-  await page.locator('.timeline-quick-start').fill('09:00');
-  await page.locator('.timeline-quick-end').fill('10:00');
+  await page.locator('.timeline-quick-period').selectOption('AM');
+  await page.locator('.timeline-quick-hour').selectOption('9');
+  await page.locator('.timeline-quick-minute').selectOption('00');
+  await page.locator('.timeline-quick-duration').selectOption('60');
   page.once('dialog', dialog => dialog.accept());
   await page.locator('.timeline-quick-actions button[type="submit"]').click();
   await expect(page.locator('#entries')).toContainText('겹치는 계획');
@@ -2099,6 +2104,8 @@ test('예상 시간이 없는 Todo는 60분 계획을 만들고 24시간 초과 
 
 
 test('Todo 템플릿은 예상 시간과 중첩 하위 작업을 저장하고 새 ID로 선택 날짜에 불러옴', async ({ page }) => {
+  await page.locator('[data-tab="todo"]').click();
+  await page.locator('.todo-template-panel').evaluate(el => { el.open = true; });
   const today = await page.locator('#day').inputValue();
   await page.evaluate(date => localStorage.setItem('time-tracker-v1', JSON.stringify({
     entries: [],
@@ -2121,6 +2128,7 @@ test('Todo 템플릿은 예상 시간과 중첩 하위 작업을 저장하고 �
   })), today);
   await page.reload();
   await page.locator('[data-tab="todo"]').click();
+  await page.locator('.todo-template-panel').evaluate(el => { el.open = true; });
 
   page.once('dialog', dialog => dialog.accept('주간 리포트 템플릿'));
   await page.locator('[data-todo-template-save="template-source"]').click();
@@ -2160,6 +2168,8 @@ test('Todo 템플릿은 예상 시간과 중첩 하위 작업을 저장하고 �
 
 test('Todo 템플릿은 새로고침 후 유지되고 삭제해도 기존 Todo 데이터는 변경하지 않음', async ({ page }) => {
   await page.locator('[data-tab="todo"]').click();
+  await page.locator('.todo-template-panel').evaluate(el => { el.open = true; });
+  await page.locator('[data-tab="todo"]').click();
   await page.locator('#todoText').fill('반복 업무');
   await page.locator('#todoSubmit').click();
   const todoId = await page.evaluate(() => JSON.parse(localStorage.getItem('time-tracker-v1')).todos[0].id);
@@ -2167,6 +2177,7 @@ test('Todo 템플릿은 새로고침 후 유지되고 삭제해도 기존 Todo �
   await page.locator('[data-todo-template-save="' + todoId + '"]').click();
   await page.reload();
   await page.locator('[data-tab="todo"]').click();
+  await page.locator('.todo-template-panel').evaluate(el => { el.open = true; });
   await expect(page.locator('#todoTemplates')).toContainText('반복 업무 템플릿');
   const templateId = await page.evaluate(() => JSON.parse(localStorage.getItem('time-tracker-todo-templates'))[0].id);
   page.once('dialog', dialog => dialog.accept());
@@ -2440,6 +2451,7 @@ test('시간 입력 필드는 한국어 기기에서도 24시간 표시 로캘�
 
 
 test('Life by Design 아침 계획과 저녁 회고를 입력 즉시 날짜별 자동 저장하고 새로고침 후 복원함', async ({ page }) => {
+  await page.locator('.advanced-panel').evaluate(el => { el.open = true; });
   const date = await page.locator('#day').inputValue();
   await expect(page.locator('#lifeByDesign')).toBeVisible();
   await page.locator('#ld-morning-identity').fill('차분하고 집중력 있는 사람');
@@ -2458,6 +2470,7 @@ test('Life by Design 아침 계획과 저녁 회고를 입력 즉시 날짜별 �
 });
 
 test('Life by Design 날짜를 바꾸면 날짜별 입력이 분리되고 기존 날짜 기록을 다시 불러옴', async ({ page }) => {
+  await page.locator('.advanced-panel').evaluate(el => { el.open = true; });
   const date = await page.locator('#day').inputValue();
   await page.locator('#ld-morning-joy').fill('오늘의 작은 즐거움');
   const nextDate = await page.evaluate(value => { const d=new Date(value+'T12:00:00');d.setDate(d.getDate()+1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }, date);
@@ -2472,6 +2485,7 @@ test('Life by Design 날짜를 바꾸면 날짜별 입력이 분리되고 기존
 });
 
 test('Life by Design 자동 백업 및 JSON 내보내기에 dailyDesign을 포함함', async ({ page }) => {
+  await page.locator('.advanced-panel').evaluate(el => { el.open = true; });
   await page.locator('#ld-evening-learning').fill('오늘 배운 점');
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('time-tracker-auto-backup-v1') || '{}').dailyDesign)).not.toBeUndefined();
   const downloadPromise = page.waitForEvent('download');
@@ -2485,6 +2499,7 @@ test('Life by Design 자동 백업 및 JSON 내보내기에 dailyDesign을 포�
 });
 
 test('기존 형식의 JSON 백업 복원은 아침 계획과 저녁 회고를 삭제하지 않음', async ({ page }) => {
+  await page.locator('.advanced-panel').evaluate(el => { el.open = true; });
   const date = await page.locator('#day').inputValue();
   await page.locator('#ld-morning-identity').fill('기존 회고 보존 확인');
   await page.locator('.tools-menu summary').click();
@@ -2502,8 +2517,10 @@ test('기존 형식의 JSON 백업 복원은 아침 계획과 저녁 회고를 �
 });
 
 test('Life by Design은 320px 모바일 화면에서 가로 넘침이 없음', async ({ page }) => {
+  await page.locator('.advanced-panel').evaluate(el => { el.open = true; });
   await page.setViewportSize({ width: 320, height: 740 });
   await page.reload();
+  await page.locator('.advanced-panel').evaluate(el => { el.open = true; });
   const sizes = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, document: document.documentElement.scrollWidth }));
   expect(sizes.document).toBeLessThanOrEqual(sizes.viewport);
   await expect(page.locator('#lifeByDesign')).toBeVisible();
@@ -2511,6 +2528,7 @@ test('Life by Design은 320px 모바일 화면에서 가로 넘침이 없음', a
 
 
 test('Life by Design 자동 저장은 기존 time-tracker-v1 시간 기록과 Todo를 변경하지 않음', async ({ page }) => {
+  await page.locator('.advanced-panel').evaluate(el => { el.open = true; });
   const date = await page.locator('#day').inputValue();
   const original = {
     entries: [{ id: 'keep-entry', date, name: '기존 기록', start: '08:00', end: '09:00', kind: 'actual' }],
@@ -2518,6 +2536,7 @@ test('Life by Design 자동 저장은 기존 time-tracker-v1 시간 기록과 To
   };
   await page.evaluate(value => localStorage.setItem('time-tracker-v1', JSON.stringify(value)), original);
   await page.reload();
+  await page.locator('.advanced-panel').evaluate(el => { el.open = true; });
   const before = await page.evaluate(() => localStorage.getItem('time-tracker-v1'));
   await page.locator('#ld-morning-priority').fill('새로운 하루의 핵심');
   const after = await page.evaluate(() => localStorage.getItem('time-tracker-v1'));
@@ -2526,6 +2545,7 @@ test('Life by Design 자동 저장은 기존 time-tracker-v1 시간 기록과 To
 });
 
 test('새 형식의 JSON 백업 복원은 Life by Design 데이터도 검증 후 복원함', async ({ page }) => {
+  await page.locator('.advanced-panel').evaluate(el => { el.open = true; });
   const date = await page.locator('#day').inputValue();
   await page.locator('#ld-morning-identity').fill('복원 전 데이터');
   await page.locator('.tools-menu summary').click();
@@ -2547,6 +2567,7 @@ test('새 형식의 JSON 백업 복원은 Life by Design 데이터도 검증 후
 });
 
 test('잘못된 dailyDesign 백업은 거부하고 기존 회고와 시간 기록을 보존함', async ({ page }) => {
+  await page.locator('.advanced-panel').evaluate(el => { el.open = true; });
   const date = await page.locator('#day').inputValue();
   await page.locator('#ld-morning-identity').fill('보존할 기존 회고');
   const before = await page.evaluate(() => localStorage.getItem('time-tracker-v1'));
@@ -2563,6 +2584,7 @@ test('잘못된 dailyDesign 백업은 거부하고 기존 회고와 시간 기�
 
 
 test('잘못된 달력 날짜가 포함된 dailyDesign 백업은 거부하고 기존 데이터를 보존함', async ({ page }) => {
+  await page.locator('.advanced-panel').evaluate(el => { el.open = true; });
   const date = await page.locator('#day').inputValue();
   await page.locator('#ld-morning-identity').fill('날짜 검증 전 기존 데이터');
   const backup = {
@@ -2658,6 +2680,8 @@ test('Todo 템플릿의 이름·내용·속성을 수정하고 하위 작업 구
   });
   await page.reload();
   await page.locator('[data-tab="todo"]').click();
+  const templatePanel = page.locator('.todo-template-panel');
+  if (!(await templatePanel.evaluate(el => el.open))) await templatePanel.locator('summary').click();
   const answers = ['수정 템플릿 이름', '수정된 작업', 'personal', 'high', '90', '수정된 하위 작업', '수정된 중첩 작업'];
   page.on('dialog', dialog => dialog.accept(answers.shift()));
   await page.locator('[data-todo-template-edit="editable-template"]').click();
@@ -2700,17 +2724,10 @@ test('Lifestyle Wellness 디자인 시스템이 기존 화면에 적용되고 �
 });
 
 
-test('기록 화면은 24시간 타임라인을 먼저 보여주고 Life by Design을 그 다음에 배치함', async ({ page }) => {
-  const order = await page.evaluate(() => {
-    const panel = document.querySelector('#recordPanel');
-    const timeline = panel.querySelector('#dayTimeline');
-    const life = panel.querySelector('#lifeByDesign');
-    return { timeline: [...panel.children].indexOf(timeline), life: [...panel.children].indexOf(life) };
-  });
-  expect(order.timeline).toBeGreaterThanOrEqual(0);
-  expect(order.life).toBeGreaterThan(order.timeline);
+test('기록 화면은 24시간 타임라인을 우선하고 별도 Life by Design 영역은 표시하지 않음', async ({ page }) => {
   await expect(page.locator('#dayTimeline')).toBeVisible();
   await expect(page.locator('#lifeByDesign')).toBeAttached();
+  await expect(page.locator('#lifeByDesign')).toBeHidden();
 });
 
 
@@ -2879,7 +2896,7 @@ test('모바일 Todo 카드는 시각적 우선순위 배지와 컴팩트한 조
   await page.locator('#todoForm button[type="submit"]').click({ timeout: 5000 });
 
   const card = page.locator('#todos .todo').filter({ hasText: '시각적 정리 확인' });
-  await expect(card.locator('.todo-priority-badge')).toHaveText('높음', { timeout: 5000 });
+  await expect(card.locator('.todo-priority-badge')).toHaveText('★★★', { timeout: 5000 });
   await expect(card.locator('.todo-category-badge')).toHaveText('개인', { timeout: 5000 });
   const actionHeight = await card.locator('.todo-action').first().evaluate(el => el.getBoundingClientRect().height);
   expect(actionHeight).toBeLessThanOrEqual(34);
@@ -2917,4 +2934,16 @@ test('기록·분석 화면은 모바일 폭에서 가로 넘침 없이 컴팩�
       expect(height, `date control height at ${width}px`).toBeLessThanOrEqual(40);
     }
   }
+});
+
+test('모든 시간 입력은 오전·오후 12시간 선택기로 표시하고 기존 24시간 값으로 유지함', async ({ page }) => {
+ await page.goto('/');
+ await page.locator('#entryForm').evaluate(el => { el.hidden = false; el.removeAttribute('aria-hidden'); });
+ await expect(page.locator('.time-12h-picker:has(+ #start)')).toBeVisible();
+ await expect(page.locator('.time-12h-picker:has(+ #end)')).toBeVisible();
+ await expect(page.locator('.time-12h-picker:has(+ #start) .time-12h-period')).toBeVisible();
+ await expect(page.locator('.time-12h-picker:has(+ #start) .time-12h-hour')).toBeVisible();
+ await expect(page.locator('.time-12h-picker:has(+ #start) .time-12h-minute')).toBeVisible();
+ const values=await page.locator('#start, #end').evaluateAll(inputs=>inputs.map(input=>input.value));
+ expect(values.every(value=>/^\d{2}:\d{2}$/.test(value))).toBeTruthy();
 });
