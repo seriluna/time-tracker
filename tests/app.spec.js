@@ -1770,7 +1770,9 @@ test('Todo 예상 소요시간은 저장·수정·삭제되고 하위 작업 완
   await page.locator(`[data-subtask-add="${todoId}|root"]`).click();
 
   await expect(todo.locator('.todo-progress')).toContainText('진행률 0% · 완료 0/2');
-  const draftCheck = page.locator(`input[data-subtask-check="${todoId}|${saved.todos.find(x => x.id === todoId).subtasks[0].id}"]`);
+  const afterAdding = await page.evaluate(() => JSON.parse(localStorage.getItem('time-tracker-v1')));
+  const draftId = afterAdding.todos.find(x => x.id === todoId).subtasks.find(x => x.text === '초안 작성').id;
+  const draftCheck = page.locator(`input[data-subtask-check="${todoId}|${draftId}"]`);
   await draftCheck.check();
   await expect.poll(async () => {
     const data = await page.evaluate(() => JSON.parse(localStorage.getItem('time-tracker-v1')));
