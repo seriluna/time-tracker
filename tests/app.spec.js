@@ -3011,3 +3011,5 @@ test('타임라인 기록은 드래그로 다른 시간대로 이동하고 소�
   expect(entry.start).toBe('11:00');
   expect(entry.end).toBe('11:30');
 });
+
+
