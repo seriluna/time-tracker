@@ -335,20 +335,21 @@ document.addEventListener('dragover',e=>{if(draggedTimelineEntryId&&e.target.clo
 document.addEventListener('drop',e=>{const row=e.target.closest('.timeline-hour');if(!row||!draggedTimelineEntryId)return;e.preventDefault();const id=draggedTimelineEntryId;draggedTimelineEntryId=null;moveTimelineEntry(id,row)});
 document.addEventListener('pointerdown',e=>{
  const item=e.target.closest('[data-timeline-entry]');if(!item||e.pointerType!=='touch')return;
- timelinePointerDrag={id:item.dataset.timelineEntry,x:e.clientX,y:e.clientY,active:false};
+ timelinePointerDrag={id:item.dataset.timelineEntry,x:e.clientX,y:e.clientY,active:false,lastRow:null};
  timelinePressTimer=setTimeout(()=>{if(!timelinePointerDrag)return;timelinePointerDrag.active=true;item.classList.add('is-dragging');item.setPointerCapture?.(e.pointerId);},280);
 });
 document.addEventListener('pointermove',e=>{
  if(!timelinePointerDrag)return;
  if(!timelinePointerDrag.active){if(Math.abs(e.clientY-timelinePointerDrag.y)>10||Math.abs(e.clientX-timelinePointerDrag.x)>10){clearTimeout(timelinePressTimer);timelinePointerDrag=null}return}
  e.preventDefault();const row=document.elementFromPoint(e.clientX,e.clientY)?.closest('.timeline-hour');
- document.querySelectorAll('.timeline-hour.is-drop-target').forEach(x=>x.classList.remove('is-drop-target'));row?.classList.add('is-drop-target');
+ timelinePointerDrag.lastRow=row||timelinePointerDrag.lastRow||null;
+ document.querySelectorAll('.timeline-hour.is-drop-target').forEach(x=>x.classList.remove('is-drop-target'));timelinePointerDrag.lastRow?.classList.add('is-drop-target');
 });
 document.addEventListener('pointerup',e=>{
  if(!timelinePointerDrag)return;clearTimeout(timelinePressTimer);
  const drag=timelinePointerDrag;timelinePointerDrag=null;
  document.querySelectorAll('.timeline-item.is-dragging').forEach(x=>x.classList.remove('is-dragging'));
- const row=document.elementFromPoint(e.clientX,e.clientY)?.closest('.timeline-hour');
+ const row=document.elementFromPoint(e.clientX,e.clientY)?.closest('.timeline-hour')||drag.lastRow||null;
  document.querySelectorAll('.timeline-hour.is-drop-target').forEach(x=>x.classList.remove('is-drop-target'));
  if(drag.active&&row)moveTimelineEntry(drag.id,row);
 });
