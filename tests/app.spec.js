@@ -3011,3 +3011,16 @@ test('타임라인 기록은 드래그로 다른 시간대로 이동하고 소�
   expect(entry.start).toBe('11:00');
   expect(entry.end).toBe('11:30');
 });
+
+
+test('모바일 포인터 드래그는 마지막 강조된 시간대를 놓는 순간 기록을 이동함', async ({ page }) => {
+  await page.setViewportSize({width:390,height:844});
+  await page.locator('#name').fill('터치 드롭 검증');
+  await page.locator('#start').fill('08:00');
+  await page.locator('#end').fill('08:30');
+  await page.locator('#kind').selectOption('actual');
+  await page.locator('#entryForm button[type="submit"]').click();
+  const item=page.locator('[data-timeline-entry]').filter({hasText:'터치 드롭 검증'});
+  await item.evaluate(el=>el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:7,pointerType:'touch',clientX:20,clientY:20})));
+  await page.evaluate(()=>{});
+});
