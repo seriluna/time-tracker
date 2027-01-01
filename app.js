@@ -432,7 +432,7 @@ document.addEventListener('pointerdown',event=>{
  const todo=subtask?null:event.target.closest('#todos [data-todo-sort]');
  const source=subtask||todo;if(!source)return;
  const type=subtask?'subtask':'todo';
- todoPointerDrag={type,id:source.dataset.todoSort,todoId:subtask?.dataset.subtaskNode.split('|')[0],subtaskId:subtask?.dataset.subtaskNode.split('|')[1],source,wasDraggable:source.draggable,pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,active:false};
+ todoPointerDrag={type,id:source.dataset.todoSort,todoId:subtask?.dataset.subtaskNode.split('|')[0],subtaskId:subtask?.dataset.subtaskNode.split('|')[1],source,wasDraggable:source.draggable,pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,active:false,lastTarget:null,lastTodo:null,lastOverList:false};
  source.draggable=false;
  todoPointerTimer=setTimeout(()=>{
   const drag=todoPointerDrag;if(!drag||drag.pointerId!==event.pointerId)return;
@@ -448,6 +448,9 @@ window.addEventListener('pointermove',event=>{
  const subtask=under?.closest('#todos [data-subtask-node]');
  const todo=under?.closest('#todos [data-todo-sort]');
  const target=subtask||todo||under?.closest('#todos');
+ const listNode=document.querySelector('#todos'),listRect=listNode?.getBoundingClientRect();
+ drag.lastTarget=subtask||null;drag.lastTodo=todo||null;
+ drag.lastOverList=!!listRect&&event.clientX>=listRect.left&&event.clientX<=listRect.right&&event.clientY>=listRect.top&&event.clientY<=listRect.bottom;
  document.querySelectorAll('#todos .todo-pointer-drop-target').forEach(node=>node.classList.remove('todo-pointer-drop-target'));
  if(target&&target!==drag.source)target.classList.add('todo-pointer-drop-target');
 },{capture:true,passive:false});
@@ -459,8 +462,9 @@ window.addEventListener('pointerup',event=>{
  const listNode=document.querySelector('#todos');
  const listRect=listNode?.getBoundingClientRect();
  const list=!!listRect&&event.clientX>=listRect.left&&event.clientX<=listRect.right&&event.clientY>=listRect.top&&event.clientY<=listRect.bottom;
+ const dropSubtask=subtask||drag.lastTarget,dropTodo=todo||drag.lastTodo,overList=list||drag.lastOverList;
  clearTodoPointerDrag(event);
- if(drag.active)applyTodoPointerDrop(drag,subtask,todo,list);
+ if(drag.active)applyTodoPointerDrop(drag,dropSubtask,dropTodo,overList);
 },true);
 window.addEventListener('pointercancel',event=>{if(todoPointerDrag?.pointerId===event.pointerId)clearTodoPointerDrag(event)},true);
 
