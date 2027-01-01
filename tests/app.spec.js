@@ -3012,4 +3012,44 @@ test('타임라인 기록은 드래그로 다른 시간대로 이동하고 소�
   expect(entry.end).toBe('11:30');
 });
 
+test('모바일 타임라인 터치 드래그는 세로 스크롤 제스처에 취소되지 않고 이동함', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator('#name').fill('모바일 터치 드래그 테스트');
+  await page.locator('#start').fill('09:00');
+  await page.locator('#end').fill('09:30');
+  await page.locator('#kind').selectOption('actual');
+  await page.locator('#entryForm button[type="submit"]').click();
+
+  const item = page.locator('[data-timeline-entry]').filter({ hasText: '모바일 터치 드래그 테스트' });
+  const target = page.locator('.timeline-hour[data-hour="11"]');
+  await target.scrollIntoViewIfNeeded();
+  expect(await item.evaluate(el => getComputedStyle(el).touchAction)).toBe('none');
+
+  const point = await target.evaluate(el => {
+    const rect = el.getBoundingClientRect();
+    return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+  });
+  await item.evaluate(el => {
+    const rect = el.getBoundingClientRect();
+    el.dispatchEvent(new PointerEvent('pointerdown', {
+      bubbles: true, pointerId: 7, pointerType: 'touch',
+      clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height / 2
+    }));
+  });
+  await page.waitForTimeout(360);
+  await page.evaluate(({ x, y }) => {
+    window.dispatchEvent(new PointerEvent('pointermove', {
+      bubbles: true, pointerId: 7, pointerType: 'touch', clientX: x, clientY: y
+    }));
+    window.dispatchEvent(new PointerEvent('pointerup', {
+      bubbles: true, pointerId: 7, pointerType: 'touch', clientX: x, clientY: y
+    }));
+  }, point);
+
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('time-tracker-v1')));
+  const entry = saved.entries.find(x => x.name === '모바일 터치 드래그 테스트');
+  expect(entry.start).toBe('11:00');
+  expect(entry.end).toBe('11:30');
+});
+
 
