@@ -3114,17 +3114,18 @@ test('모바일 터치 핸들로 같은 부모의 하위 작업 순서를 드래
   await page.locator('#todoForm button[type="submit"]').click();
   const card=page.locator('#todos [data-todo-sort]').filter({hasText:'상위 작업'});
   await card.locator('details.todo-subtasks summary').click();
+  const rootDetails=card.locator('details.todo-subtasks').first();
   for(const name of ['첫 하위 작업','두 번째 하위 작업']){
-    const addDetails=card.locator('details.todo-subtasks').first();
-    if(!(await addDetails.evaluate(el=>el.open))) await addDetails.locator('summary').click();
-    await card.locator('[data-subtask-input]').first().fill(name);
-    await card.locator('[data-subtask-add]').first().click();
+    if(!(await rootDetails.evaluate(el=>el.open))) await rootDetails.locator('summary').click();
+    const rootAdd=rootDetails.locator(':scope > .todo-subtask-list > .todo-subtask-add');
+    await rootAdd.locator('[data-subtask-input]').fill(name);
+    await rootAdd.locator('[data-subtask-add]').click();
   }
-  // Adding a subtask re-renders and collapses the details section; reopen it before dragging.
-  const subtaskDetails=card.locator('details.todo-subtasks').first();
-  if(!(await subtaskDetails.evaluate(el=>el.open))) await subtaskDetails.locator('summary').click();
-  const first=card.locator('[data-subtask-node]').filter({hasText:'첫 하위 작업'}).first();
-  const second=card.locator('[data-subtask-node]').filter({hasText:'두 번째 하위 작업'}).first();
+  // Select only direct children of the root task, not nested subtasks.
+  if(!(await rootDetails.evaluate(el=>el.open))) await rootDetails.locator('summary').click();
+  const rootNodes=rootDetails.locator(':scope > .todo-subtask-list > [data-subtask-node]');
+  const first=rootNodes.filter({hasText:'첫 하위 작업'}).first();
+  const second=rootNodes.filter({hasText:'두 번째 하위 작업'}).first();
   const handle=first.locator('[data-subtask-drag-handle]');
   await handle.scrollIntoViewIfNeeded();
   await second.scrollIntoViewIfNeeded();
