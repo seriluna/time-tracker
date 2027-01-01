@@ -330,30 +330,39 @@ function moveTimelineEntry(entryId,row){
  if(collision){alert('같은 종류의 다른 기록과 시간이 겹쳐 이동할 수 없습니다.');return}
  item.start=String(Math.floor(start/60)).padStart(2,'0')+':'+String(start%60).padStart(2,'0');item.end=String(Math.floor(finish/60)).padStart(2,'0')+':'+String(finish%60).padStart(2,'0');if(save())render();
 }
+function timelineRowAt(y){
+ const rows=[...document.querySelectorAll('#timelineGrid .timeline-hour')];
+ return rows.find(row=>{const r=row.getBoundingClientRect();return y>=r.top&&y<=r.bottom})||null;
+}
 document.addEventListener('dragstart',e=>{const item=e.target.closest('[data-timeline-entry]');if(!item)return;draggedTimelineEntryId=item.dataset.timelineEntry;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('application/x-timeline-entry',draggedTimelineEntryId)});
 document.addEventListener('dragover',e=>{if(draggedTimelineEntryId&&e.target.closest('.timeline-hour'))e.preventDefault()});
 document.addEventListener('drop',e=>{const row=e.target.closest('.timeline-hour');if(!row||!draggedTimelineEntryId)return;e.preventDefault();const id=draggedTimelineEntryId;draggedTimelineEntryId=null;moveTimelineEntry(id,row)});
 document.addEventListener('pointerdown',e=>{
  const item=e.target.closest('[data-timeline-entry]');if(!item||e.pointerType!=='touch')return;
- timelinePointerDrag={id:item.dataset.timelineEntry,x:e.clientX,y:e.clientY,active:false,lastRow:null};
- timelinePressTimer=setTimeout(()=>{if(!timelinePointerDrag)return;timelinePointerDrag.active=true;item.classList.add('is-dragging');item.setPointerCapture?.(e.pointerId);},280);
-});
-document.addEventListener('pointermove',e=>{
- if(!timelinePointerDrag)return;
- if(!timelinePointerDrag.active){if(Math.abs(e.clientY-timelinePointerDrag.y)>10||Math.abs(e.clientX-timelinePointerDrag.x)>10){clearTimeout(timelinePressTimer);timelinePointerDrag=null}return}
- e.preventDefault();const row=document.elementFromPoint(e.clientX,e.clientY)?.closest('.timeline-hour');
- timelinePointerDrag.lastRow=row||timelinePointerDrag.lastRow||null;
- document.querySelectorAll('.timeline-hour.is-drop-target').forEach(x=>x.classList.remove('is-drop-target'));timelinePointerDrag.lastRow?.classList.add('is-drop-target');
-});
-document.addEventListener('pointerup',e=>{
- if(!timelinePointerDrag)return;clearTimeout(timelinePressTimer);
- const drag=timelinePointerDrag;timelinePointerDrag=null;
+ clearTimeout(timelinePressTimer);
+ timelinePointerDrag={id:item.dataset.timelineEntry,pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,active:false,lastY:e.clientY};
+ timelinePressTimer=setTimeout(()=>{if(!timelinePointerDrag||timelinePointerDrag.pointerId!==e.pointerId)return;timelinePointerDrag.active=true;item.classList.add('is-dragging');},320);
+},true);
+window.addEventListener('pointermove',e=>{
+ const drag=timelinePointerDrag;if(!drag||drag.pointerId!==e.pointerId)return;
+ if(!drag.active){if(Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)>12){clearTimeout(timelinePressTimer);timelinePointerDrag=null}return}
+ e.preventDefault();drag.lastY=e.clientY;
+ const row=timelineRowAt(e.clientY);drag.lastRow=row;
+ document.querySelectorAll('.timeline-hour.is-drop-target').forEach(x=>x.classList.remove('is-drop-target'));row?.classList.add('is-drop-target');
+},{capture:true,passive:false});
+window.addEventListener('pointerup',e=>{
+ const drag=timelinePointerDrag;if(!drag||drag.pointerId!==e.pointerId)return;
+ clearTimeout(timelinePressTimer);timelinePointerDrag=null;
  document.querySelectorAll('.timeline-item.is-dragging').forEach(x=>x.classList.remove('is-dragging'));
- const row=document.elementFromPoint(e.clientX,e.clientY)?.closest('.timeline-hour')||drag.lastRow||null;
+ const row=timelineRowAt(e.clientY)||drag.lastRow||null;
  document.querySelectorAll('.timeline-hour.is-drop-target').forEach(x=>x.classList.remove('is-drop-target'));
  if(drag.active&&row)moveTimelineEntry(drag.id,row);
-});
-document.addEventListener('pointercancel',()=>{clearTimeout(timelinePressTimer);timelinePointerDrag=null;document.querySelectorAll('.timeline-item.is-dragging,.timeline-hour.is-drop-target').forEach(x=>x.classList.remove('is-dragging','is-drop-target'))});
+},true);
+window.addEventListener('pointercancel',e=>{
+ if(!timelinePointerDrag||timelinePointerDrag.pointerId!==e.pointerId)return;
+ clearTimeout(timelinePressTimer);timelinePointerDrag=null;
+ document.querySelectorAll('.timeline-item.is-dragging,.timeline-hour.is-drop-target').forEach(x=>x.classList.remove('is-dragging','is-drop-target'));
+},true);
 document.addEventListener('dragstart',e=>{const node=e.target.closest('[data-subtask-node]');if(!node)return;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('application/x-todo-subtask',node.dataset.subtaskNode)});
 document.addEventListener('dragover',e=>{if(e.target.closest('[data-subtask-node]'))e.preventDefault()});
 document.addEventListener('drop',e=>{const target=e.target.closest('[data-subtask-node]');if(!target)return;const raw=e.dataTransfer.getData('application/x-todo-subtask');if(!raw)return;e.preventDefault();const [todoId,sourceId,parentId]=raw.split('|'),[targetTodo,targetId,targetParent]=target.dataset.subtaskNode.split('|');if(todoId!==targetTodo||parentId!==targetParent||sourceId===targetId)return;const todo=s.todos.find(x=>x.id===todoId);if(!todo)return;const findParent=(items,id)=>id==='root'?todo:(items||[]).reduce((found,x)=>found||(x.id===id?x:findParent(x.subtasks,id)),null),parent=findParent(todo.subtasks,parentId);if(!parent||!Array.isArray(parent.subtasks))return;const source=parent.subtasks.find(x=>x.id===sourceId),dest=parent.subtasks.find(x=>x.id===targetId);if(!source||!dest||(source.importance||'medium')!==(dest.importance||'medium'))return;const from=parent.subtasks.indexOf(source),to=parent.subtasks.indexOf(dest);parent.subtasks.splice(from,1);parent.subtasks.splice(to,0,source);parent.subtasks.forEach((x,i)=>x.order=i);if(save())render()});
