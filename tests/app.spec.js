@@ -3120,6 +3120,9 @@ test('모바일 터치 핸들로 같은 부모의 하위 작업 순서를 드래
     await card.locator('[data-subtask-input]').first().fill(name);
     await card.locator('[data-subtask-add]').first().click();
   }
+  // Adding a subtask re-renders and collapses the details section; reopen it before dragging.
+  const subtaskDetails=card.locator('details.todo-subtasks').first();
+  if(!(await subtaskDetails.evaluate(el=>el.open))) await subtaskDetails.locator('summary').click();
   const first=card.locator('[data-subtask-node]').filter({hasText:'첫 하위 작업'}).first();
   const second=card.locator('[data-subtask-node]').filter({hasText:'두 번째 하위 작업'}).first();
   const handle=first.locator('[data-subtask-drag-handle]');
