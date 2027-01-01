@@ -444,9 +444,10 @@ window.addEventListener('pointermove',event=>{
  const drag=todoPointerDrag;if(!drag||drag.pointerId!==event.pointerId)return;
  if(!drag.active){if(Math.hypot(event.clientX-drag.startX,event.clientY-drag.startY)>12)clearTodoPointerDrag(event);return}
  event.preventDefault();
+ const nodesAtPoint=selector=>[...document.querySelectorAll(selector)].filter(node=>{const rect=node.getBoundingClientRect();return event.clientX>=rect.left&&event.clientX<=rect.right&&event.clientY>=rect.top&&event.clientY<=rect.bottom});
+ const subtask=nodesAtPoint('#todos [data-subtask-node]').filter(node=>node!==drag.source).at(-1)||null;
+ const todo=nodesAtPoint('#todos [data-todo-sort]').filter(node=>node!==drag.source).at(-1)||null;
  const under=document.elementFromPoint(event.clientX,event.clientY);
- const subtask=under?.closest('#todos [data-subtask-node]');
- const todo=under?.closest('#todos [data-todo-sort]');
  const target=subtask||todo||under?.closest('#todos');
  const listNode=document.querySelector('#todos'),listRect=listNode?.getBoundingClientRect();
  drag.lastTarget=subtask||null;drag.lastTodo=todo||null;
@@ -456,9 +457,9 @@ window.addEventListener('pointermove',event=>{
 },{capture:true,passive:false});
 window.addEventListener('pointerup',event=>{
  const drag=todoPointerDrag;if(!drag||drag.pointerId!==event.pointerId)return;
- const under=document.elementFromPoint(event.clientX,event.clientY);
- const subtask=under?.closest('#todos [data-subtask-node]');
- const todo=under?.closest('#todos [data-todo-sort]');
+ const nodesAtPoint=selector=>[...document.querySelectorAll(selector)].filter(node=>{const rect=node.getBoundingClientRect();return event.clientX>=rect.left&&event.clientX<=rect.right&&event.clientY>=rect.top&&event.clientY<=rect.bottom});
+ const subtask=nodesAtPoint('#todos [data-subtask-node]').filter(node=>node!==drag.source).at(-1)||null;
+ const todo=nodesAtPoint('#todos [data-todo-sort]').filter(node=>node!==drag.source).at(-1)||null;
  const listNode=document.querySelector('#todos');
  const listRect=listNode?.getBoundingClientRect();
  const list=!!listRect&&event.clientX>=listRect.left&&event.clientX<=listRect.right&&event.clientY>=listRect.top&&event.clientY<=listRect.bottom;
