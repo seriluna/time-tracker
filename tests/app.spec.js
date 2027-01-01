@@ -3115,6 +3115,8 @@ test('모바일 터치 핸들로 같은 부모의 하위 작업 순서를 드래
   const card=page.locator('#todos [data-todo-sort]').filter({hasText:'상위 작업'});
   await card.locator('details.todo-subtasks summary').click();
   for(const name of ['첫 하위 작업','두 번째 하위 작업']){
+    const addDetails=card.locator('details.todo-subtasks').first();
+    if(!(await addDetails.evaluate(el=>el.open))) await addDetails.locator('summary').click();
     await card.locator('[data-subtask-input]').first().fill(name);
     await card.locator('[data-subtask-add]').first().click();
   }
