@@ -403,8 +403,7 @@ function applyTodoPointerDrop(drag,target,overTodo,overList){
   if(todo)destination={item:todo,parent:todo,parentId:'root',todo};
  }
  if(destination){
-  if(destination.todo.id!==source.todo.id)return;
-  if(destination.parent===source.parent&&destination.parentId===source.parentId&&destination.item!==source.item){
+  if(destination.todo.id===source.todo.id&&destination.parent===source.parent&&destination.parentId===source.parentId&&destination.item!==source.item){
    if((source.item.importance||'medium')!==(destination.item.importance||'medium'))return;
    const list=source.parent.subtasks||[],from=list.indexOf(source.item),to=list.indexOf(destination.item);
    if(from<0||to<0)return;list.splice(from,1);list.splice(to,0,source.item);list.forEach((item,i)=>item.order=i);if(save())render();return;
