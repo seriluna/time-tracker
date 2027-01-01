@@ -3033,6 +3033,9 @@ test('실제 모바일 터치 입력은 네이티브 HTML 드래그와 충돌하
 
   const item = page.locator('[data-timeline-entry]').filter({ hasText: '모바일 실제 터치 드래그 테스트' });
   const target = page.locator('.timeline-hour[data-hour="11"]');
+  await target.scrollIntoViewIfNeeded();
+  await item.scrollIntoViewIfNeeded();
+
   const startPoint = await item.evaluate(el => {
     const rect = el.getBoundingClientRect();
     return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
