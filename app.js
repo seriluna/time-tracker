@@ -384,7 +384,7 @@ function locateSubtask(todoId,subtaskId){
  return walk(todo.subtasks,todo,'root');
 }
 function containsSubtask(item,id){return item?.id===id||(item?.subtasks||[]).some(child=>containsSubtask(child,id))}
-function applyTodoPointerDrop(drag,target,overTodo){
+function applyTodoPointerDrop(drag,target,overTodo,overList){
  if(!drag)return;
  if(drag.type==='todo'){
   if(!target||!target.matches('[data-todo-sort]'))return;
@@ -416,7 +416,8 @@ function applyTodoPointerDrop(drag,target,overTodo){
   destination.item.subtasks.push(source.item);destination.item.subtasks.forEach((item,i)=>item.order=i);
   if(save())render();return;
  }
- // Dropping on the Todo list background promotes the subtask to a top-level Todo.
+ // Only a drop on the Todo list background promotes the subtask to a top-level Todo.
+ if(!overList)return;
  const fromList=source.parent.subtasks||[],fromIndex=fromList.indexOf(source.item);if(fromIndex<0)return;
  fromList.splice(fromIndex,1);fromList.forEach((item,i)=>item.order=i);
  const promoted={...source.item,date:source.item.date||date,category:source.item.category||'personal'};
@@ -425,7 +426,7 @@ function applyTodoPointerDrop(drag,target,overTodo){
 }
 document.addEventListener('pointerdown',event=>{
  if(event.pointerType!=='touch'||todoPointerDrag)return;
- if(event.target.closest('input,button,select,textarea,a,summary,[contenteditable="true"],[role="button"],.todo-actions'))return;
+ if(event.target.closest('input,button,select,textarea,a,summary,[contenteditable="true"],.todo-actions'))return;
  const subtask=event.target.closest('#todos [data-subtask-node]');
  const todo=subtask?null:event.target.closest('#todos [data-todo-sort]');
  const source=subtask||todo;if(!source)return;
@@ -455,7 +456,7 @@ window.addEventListener('pointerup',event=>{
  const todo=under?.closest('#todos [data-todo-sort]');
  const list=under?.closest('#todos');
  clearTodoPointerDrag(event);
- if(drag.active)applyTodoPointerDrop(drag,subtask,todo||(list&&!subtask?null:null));
+ if(drag.active)applyTodoPointerDrop(drag,subtask,todo,list);
 },true);
 window.addEventListener('pointercancel',event=>{if(todoPointerDrag?.pointerId===event.pointerId)clearTodoPointerDrag(event)},true);
 
