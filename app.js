@@ -387,8 +387,9 @@ function containsSubtask(item,id){return item?.id===id||(item?.subtasks||[]).som
 function applyTodoPointerDrop(drag,target,overTodo,overList){
  if(!drag)return;
  if(drag.type==='todo'){
-  if(!target||!target.matches('[data-todo-sort]'))return;
-  const from=s.todos.find(item=>item.id===drag.id),to=s.todos.find(item=>item.id===target.dataset.todoSort);
+  const todoTarget=target?.matches('[data-todo-sort]')?target:overTodo;
+  if(!todoTarget?.matches('[data-todo-sort]'))return;
+  const from=s.todos.find(item=>item.id===drag.id),to=s.todos.find(item=>item.id===todoTarget.dataset.todoSort);
   if(!from||!to||from.id===to.id||from.done||from.excluded||to.done||to.excluded)return;
   const ordered=s.todos.filter(item=>!item.excluded&&!item.done),fromIndex=ordered.findIndex(item=>item.id===from.id),targetIndex=ordered.findIndex(item=>item.id===to.id);
   if(fromIndex<0||targetIndex<0)return;ordered.splice(fromIndex,1);ordered.splice(targetIndex,0,from);ordered.forEach((item,i)=>item.order=i);if(save())render();return;
@@ -455,7 +456,9 @@ window.addEventListener('pointerup',event=>{
  const under=document.elementFromPoint(event.clientX,event.clientY);
  const subtask=under?.closest('#todos [data-subtask-node]');
  const todo=under?.closest('#todos [data-todo-sort]');
- const list=under?.closest('#todos');
+ const listNode=document.querySelector('#todos');
+ const listRect=listNode?.getBoundingClientRect();
+ const list=!!listRect&&event.clientX>=listRect.left&&event.clientX<=listRect.right&&event.clientY>=listRect.top&&event.clientY<=listRect.bottom;
  clearTodoPointerDrag(event);
  if(drag.active)applyTodoPointerDrop(drag,subtask,todo,list);
 },true);
