@@ -3140,3 +3140,54 @@ test('모바일 터치 핸들로 같은 부모의 하위 작업 순서를 드래
   expect(saved.todos[0].subtasks.map(x=>x.text)).toEqual(['두 번째 하위 작업','첫 하위 작업']);
   await context.close();
 });
+
+
+test('길게 눌러 하위 작업을 다른 상위 작업으로 이동하고 부모 관계를 저장함', async ({ browser }) => {
+  const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+  const page=await context.newPage();await page.goto('/');await page.locator('[data-tab="todo"]').click();
+  for(const name of ['원래 상위 작업','새 상위 작업']){await page.locator('#todoText').fill(name);await page.locator('#todoForm button[type="submit"]').click();}
+  const sourceCard=page.locator('#todos [data-todo-sort]').filter({hasText:'원래 상위 작업'}).first();
+  const targetCard=page.locator('#todos [data-todo-sort]').filter({hasText:'새 상위 작업'}).first();
+  const details=sourceCard.locator('details.todo-subtasks').first();await details.locator('summary').click();
+  const add=details.locator(':scope > .todo-subtask-list > .todo-subtask-add');
+  await add.locator('[data-subtask-input]').fill('이동할 하위 작업');await add.locator('[data-subtask-add]').click();
+  const source=sourceCard.locator('.todo-subtask-name').filter({hasText:'이동할 하위 작업'}).first();
+  await source.scrollIntoViewIfNeeded();await targetCard.scrollIntoViewIfNeeded();
+  const start=await source.evaluate(el=>{const r=el.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}});
+  const end=await targetCard.locator('.todo-content').evaluate(el=>{const r=el.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}});
+  const cdp=await context.newCDPSession(page);
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{id:1,...start,radiusX:5,radiusY:5,force:1}]});
+  await page.waitForTimeout(400);
+  for(let step=1;step<=6;step++)await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{id:1,x:start.x+(end.x-start.x)*step/6,y:start.y+(end.y-start.y)*step/6,radiusX:5,radiusY:5,force:1}]});
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('time-tracker-v1')));
+  const original=saved.todos.find(x=>x.text==='원래 상위 작업');
+  const destination=saved.todos.find(x=>x.text==='새 상위 작업');
+  expect(original.subtasks).toHaveLength(0);
+  expect(destination.subtasks.map(x=>x.text)).toContain('이동할 하위 작업');
+  await context.close();
+});
+
+test('길게 눌러 하위 작업을 Todo 목록 바깥 영역으로 이동하면 최상위 작업으로 승격함', async ({ browser }) => {
+  const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+  const page=await context.newPage();await page.goto('/');await page.locator('[data-tab="todo"]').click();
+  await page.locator('#todoText').fill('상위 작업');await page.locator('#todoForm button[type="submit"]').click();
+  const card=page.locator('#todos [data-todo-sort]').first();
+  const details=card.locator('details.todo-subtasks').first();await details.locator('summary').click();
+  const add=details.locator(':scope > .todo-subtask-list > .todo-subtask-add');
+  await add.locator('[data-subtask-input]').fill('독립할 작업');await add.locator('[data-subtask-add]').click();
+  const source=card.locator('.todo-subtask-name').filter({hasText:'독립할 작업'}).first();
+  await source.scrollIntoViewIfNeeded();
+  const start=await source.evaluate(el=>{const r=el.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}});
+  const list=page.locator('#todos');
+  const end=await list.evaluate(el=>{const r=el.getBoundingClientRect();return{x:r.left+8,y:r.bottom-2}});
+  const cdp=await context.newCDPSession(page);
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{id:1,...start,radiusX:5,radiusY:5,force:1}]});
+  await page.waitForTimeout(400);
+  for(let step=1;step<=6;step++)await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{id:1,x:start.x+(end.x-start.x)*step/6,y:start.y+(end.y-start.y)*step/6,radiusX:5,radiusY:5,force:1}]});
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('time-tracker-v1')));
+  expect(saved.todos.some(x=>x.text==='독립할 작업')).toBeTruthy();
+  expect(saved.todos.find(x=>x.text==='상위 작업').subtasks).toHaveLength(0);
+  await context.close();
+});
