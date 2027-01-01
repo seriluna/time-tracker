@@ -340,8 +340,8 @@ document.addEventListener('drop',e=>{const row=e.target.closest('.timeline-hour'
 document.addEventListener('pointerdown',e=>{
  const item=e.target.closest('[data-timeline-entry]');if(!item||e.pointerType!=='touch')return;
  clearTimeout(timelinePressTimer);
- timelinePointerDrag={id:item.dataset.timelineEntry,pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,active:false,lastY:e.clientY};
- timelinePressTimer=setTimeout(()=>{if(!timelinePointerDrag||timelinePointerDrag.pointerId!==e.pointerId)return;timelinePointerDrag.active=true;item.classList.add('is-dragging');},320);
+ timelinePointerDrag={id:item.dataset.timelineEntry,item,pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,active:false,lastY:e.clientY};
+ timelinePressTimer=setTimeout(()=>{if(!timelinePointerDrag||timelinePointerDrag.pointerId!==e.pointerId)return;timelinePointerDrag.active=true;item.draggable=false;try{item.setPointerCapture(e.pointerId)}catch{}item.classList.add('is-dragging');},320);
 },true);
 window.addEventListener('pointermove',e=>{
  const drag=timelinePointerDrag;if(!drag||drag.pointerId!==e.pointerId)return;
@@ -353,6 +353,7 @@ window.addEventListener('pointermove',e=>{
 window.addEventListener('pointerup',e=>{
  const drag=timelinePointerDrag;if(!drag||drag.pointerId!==e.pointerId)return;
  clearTimeout(timelinePressTimer);timelinePointerDrag=null;
+ if(drag.item){drag.item.draggable=true;try{if(drag.item.hasPointerCapture(e.pointerId))drag.item.releasePointerCapture(e.pointerId)}catch{}}
  document.querySelectorAll('.timeline-item.is-dragging').forEach(x=>x.classList.remove('is-dragging'));
  const row=timelineRowAt(e.clientY)||drag.lastRow||null;
  document.querySelectorAll('.timeline-hour.is-drop-target').forEach(x=>x.classList.remove('is-drop-target'));
@@ -360,7 +361,8 @@ window.addEventListener('pointerup',e=>{
 },true);
 window.addEventListener('pointercancel',e=>{
  if(!timelinePointerDrag||timelinePointerDrag.pointerId!==e.pointerId)return;
- clearTimeout(timelinePressTimer);timelinePointerDrag=null;
+ clearTimeout(timelinePressTimer);const cancelled=timelinePointerDrag;timelinePointerDrag=null;
+ if(cancelled.item){cancelled.item.draggable=true;try{if(cancelled.item.hasPointerCapture(e.pointerId))cancelled.item.releasePointerCapture(e.pointerId)}catch{}}
  document.querySelectorAll('.timeline-item.is-dragging,.timeline-hour.is-drop-target').forEach(x=>x.classList.remove('is-dragging','is-drop-target'));
 },true);
 document.addEventListener('dragstart',e=>{const node=e.target.closest('[data-subtask-node]');if(!node)return;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('application/x-todo-subtask',node.dataset.subtaskNode)});
