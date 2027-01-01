@@ -3089,7 +3089,7 @@ test('모바일 터치 핸들로 Todo 작업 순서를 드래그해 변경하고
   }
   const first = page.locator('#todos [data-todo-sort]').filter({ hasText: '첫 번째 작업' });
   const second = page.locator('#todos [data-todo-sort]').filter({ hasText: '두 번째 작업' });
-  const handle = first.locator('[data-todo-drag-handle]');
+  const handle = first.locator('.todo-content');
   await handle.scrollIntoViewIfNeeded();
   await second.scrollIntoViewIfNeeded();
   const start = await handle.evaluate(el => { const r=el.getBoundingClientRect(); return {x:r.left+r.width/2,y:r.top+r.height/2}; });
@@ -3126,7 +3126,7 @@ test('모바일 터치 핸들로 같은 부모의 하위 작업 순서를 드래
   const rootNodes=rootDetails.locator(':scope > .todo-subtask-list > [data-subtask-node]');
   const first=rootNodes.filter({hasText:'첫 하위 작업'}).first();
   const second=rootNodes.filter({hasText:'두 번째 하위 작업'}).first();
-  const handle=first.locator('[data-subtask-drag-handle]');
+  const handle=first.locator('.todo-subtask-name');
   await handle.scrollIntoViewIfNeeded();
   await second.scrollIntoViewIfNeeded();
   const start=await handle.evaluate(el=>{const r=el.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}});
