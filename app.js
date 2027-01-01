@@ -150,8 +150,8 @@ function render(){
  const importanceRank={high:0,medium:1,low:2};
  const todoBaseSource=todoFilter==='excluded'?s.todos.filter(t=>t.excluded===true):todoFilter==='done'?s.todos.filter(t=>!t.excluded&&t.done):todoFilter==='open'?s.todos.filter(t=>!t.excluded&&!t.done):s.todos.filter(t=>!t.excluded&&((t.dueDate||t.date)===date||(!t.done&&(t.dueDate||t.date)<date)));const query=todoSearchText.trim().toLocaleLowerCase();const hasMatchingSubtask=(items)=> (items||[]).some(x=>x.text.toLocaleLowerCase().includes(query)||hasMatchingSubtask(x.subtasks));const todoSource=todoBaseSource.filter(t=>(todoCategoryFilter==='all'||(t.category==='personal'?'personal':'work')===todoCategoryFilter)&&(todoImportanceFilter==='all'||(t.importance||'medium')===todoImportanceFilter)&&(!query||t.text.toLocaleLowerCase().includes(query)||hasMatchingSubtask(t.subtasks)));$('todoFilterSummary').textContent='표시 '+todoSource.length+' / '+todoBaseSource.length+'개';
  const sortTodos=(items)=>items.map((item,index)=>({item,index})).sort((a,b)=>Number(!!a.item.done)-Number(!!b.item.done)||(importanceRank[a.item.importance]??1)-(importanceRank[b.item.importance]??1)||((a.item.order??a.index)-(b.item.order??b.index))||a.index-b.index).map(x=>x.item);
- const renderSubtask=(x,todoId,parentId)=>{const children=Array.isArray(x.subtasks)?sortTodos(x.subtasks):[],key=todoId+'|'+x.id,progress=children.length?getTodoProgress(x):null,importance=x.importance||'medium';return '<div class="todo-subtask-node" draggable="true" data-subtask-node="'+esc(todoId)+'|'+esc(x.id)+'|'+esc(parentId)+'"><div class="todo-subtask-row"><button type="button" class="todo-drag-handle todo-subtask-drag-handle" data-subtask-drag-handle="'+esc(todoId)+'|'+esc(x.id)+'|'+esc(parentId)+'" aria-label="하위 작업 순서 이동" title="길게 눌러 이동">⠿</button><label class="todo-subtask '+(x.done?'done':'')+'"><input type="checkbox" data-subtask-check="'+esc(todoId)+'|'+esc(x.id)+'" '+(x.done?'checked':'')+'></label><span class="todo-subtask-name" data-subtask-edit-inline="'+esc(todoId)+'|'+esc(x.id)+'" role="button" tabindex="0" aria-label="하위 작업 이름 수정">'+esc(x.text)+'</span><select class="todo-priority" data-subtask-priority="'+esc(todoId)+'|'+esc(x.id)+'" aria-label="하위 작업 중요도"><option value="high" '+(importance==='high'?'selected':'')+'>높음</option><option value="medium" '+(importance==='medium'?'selected':'')+'>보통</option><option value="low" '+(importance==='low'?'selected':'')+'>낮음</option></select><button type="button" class="todo-subtask-action delete todo-subtask-delete" data-subtask-del="'+esc(todoId)+'|'+esc(x.id)+'" aria-label="하위 작업 삭제">삭제</button></div>'+(progress?'<small class="todo-subtask-progress" data-subtask-progress="'+esc(key)+'">진행률 '+progress.percent+'% · 완료 '+progress.done+'/'+progress.total+'</small>':'')+'<details class="todo-subtask-children" data-subtask-children="'+esc(key)+'"><summary>하위 작업 ('+children.length+')</summary><div class="todo-subtask-children-list">'+children.map(child=>renderSubtask(child,todoId,x.id)).join('')+'<div class="todo-subtask-add"><input maxlength="120" data-subtask-input="'+esc(todoId)+'|'+esc(x.id)+'" placeholder="하위 작업 추가"><select data-subtask-importance="'+esc(todoId)+'|'+esc(x.id)+'"><option value="high">높음</option><option value="medium" selected>보통</option><option value="low">낮음</option></select><button type="button" data-subtask-add="'+esc(todoId)+'|'+esc(x.id)+'">추가</button></div></div></details></div>'};
-const renderTodoItem=t=>{const scheduledDate=t.dueDate||t.date,overdue=scheduledDate<date&&!t.done,category=t.category==='work'?'업무':t.category==='personal'?'개인':'분류 없음',importance=t.importance==='high'?'★★★':t.importance==='low'?'★':'★★',subtasks=Array.isArray(t.subtasks)?sortTodos(t.subtasks):[],progress=getTodoProgress(t),progressMarkup=subtasks.length?'<div class="todo-progress"><progress class="todo-progress-bar" max="100" value="'+progress.percent+'" aria-label="'+esc(t.text)+' 진행률"></progress><small>진행률 '+progress.percent+'% · 완료 '+progress.done+'/'+progress.total+'</small></div>':'',linkedPlans=s.entries.filter(x=>x.todoId===t.id&&x.kind==='planned'),isExcluded=t.excluded===true;return '<article draggable="true" data-todo-sort="'+esc(t.id)+'" class="todo '+(t.done?'done':'')+(overdue?' overdue':'')+(isExcluded?' excluded':'')+' priority-'+(t.importance||'medium')+' category-'+(t.category==='personal'?'personal':'work')+'"><button type="button" class="todo-drag-handle" data-todo-drag-handle="'+esc(t.id)+'" aria-label="할 일 순서 이동" title="길게 눌러 이동">⠿</button><input type="checkbox" data-check="'+esc(t.id)+'" '+(t.done?'checked':'')+' aria-label="'+esc(t.text)+' 완료"><label class="todo-content">'+esc(t.text)+'<span class="todo-badges"><span class="todo-priority-badge">'+importance+'</span><span class="todo-category-badge">'+category+'</span>'+(t.dueDate?'<span class="todo-date-badge">기한 '+esc(t.dueDate)+'</span>':'')+(t.startTime?'<span class="todo-date-badge">시작 '+esc(t.startTime)+'</span>':'')+(Number.isInteger(t.estimatedMinutes)?'<span class="todo-date-badge">예상 '+fmt(t.estimatedMinutes)+'</span>':'')+(linkedPlans.length?'<span class="todo-date-badge">계획 '+linkedPlans.length+'개</span>':'')+(isExcluded?'<span class="todo-date-badge">제외됨</span>':'')+'</span><small class="todo-meta">등록 '+esc(t.date)+'</small>'+progressMarkup+(t.done?'<small class="todo-completed-date">완료일 '+esc(t.doneAt||'날짜 정보 없음')+'</small>':'')+(overdue?'<small class="todo-due">미완료 · '+(t.dueDate?'예정 날짜 ':'원래 날짜 ')+esc(scheduledDate)+'</small>':'')+'</label><div class="todo-actions"><button type="button" class="todo-action" data-todo-edit="'+esc(t.id)+'">수정</button><button type="button" class="todo-action '+(isExcluded?'':'todo-exclude-action')+'" data-todo-'+(isExcluded?'restore':'exclude')+'="'+esc(t.id)+'">'+(isExcluded?'복원':'제외')+'</button>'+(isExcluded||linkedPlans.length?'':'<button type="button" class="todo-action" data-todo-plan="'+esc(t.id)+'">계획 추가</button>')+'<button type="button" class="todo-action" data-todo-template-save="'+esc(t.id)+'">템플릿 저장</button><button type="button" class="todo-action delete" data-todo-del="'+esc(t.id)+'">삭제</button></div><details class="todo-subtasks" data-subtask-children="'+esc(t.id)+'|root"><summary>하위 작업 ('+subtasks.length+')</summary><div class="todo-subtask-list">'+subtasks.map(x=>renderSubtask(x,t.id,'root')).join('')+'<div class="todo-subtask-add"><input maxlength="120" data-subtask-input="'+esc(t.id)+'|root" placeholder="하위 작업 추가"><select data-subtask-importance="'+esc(t.id)+'|root" aria-label="하위 작업 중요도"><option value="high">높음</option><option value="medium" selected>보통</option><option value="low">낮음</option></select><button type="button" data-subtask-add="'+esc(t.id)+'|root">추가</button></div></div></details></article>'}
+ const renderSubtask=(x,todoId,parentId)=>{const children=Array.isArray(x.subtasks)?sortTodos(x.subtasks):[],key=todoId+'|'+x.id,progress=children.length?getTodoProgress(x):null,importance=x.importance||'medium';return '<div class="todo-subtask-node" draggable="true" data-subtask-node="'+esc(todoId)+'|'+esc(x.id)+'|'+esc(parentId)+'"><div class="todo-subtask-row"><label class="todo-subtask '+(x.done?'done':'')+'"><input type="checkbox" data-subtask-check="'+esc(todoId)+'|'+esc(x.id)+'" '+(x.done?'checked':'')+'></label><span class="todo-subtask-name" data-subtask-edit-inline="'+esc(todoId)+'|'+esc(x.id)+'" role="button" tabindex="0" aria-label="하위 작업 이름 수정">'+esc(x.text)+'</span><select class="todo-priority" data-subtask-priority="'+esc(todoId)+'|'+esc(x.id)+'" aria-label="하위 작업 중요도"><option value="high" '+(importance==='high'?'selected':'')+'>높음</option><option value="medium" '+(importance==='medium'?'selected':'')+'>보통</option><option value="low" '+(importance==='low'?'selected':'')+'>낮음</option></select><button type="button" class="todo-subtask-action delete todo-subtask-delete" data-subtask-del="'+esc(todoId)+'|'+esc(x.id)+'" aria-label="하위 작업 삭제">삭제</button></div>'+(progress?'<small class="todo-subtask-progress" data-subtask-progress="'+esc(key)+'">진행률 '+progress.percent+'% · 완료 '+progress.done+'/'+progress.total+'</small>':'')+'<details class="todo-subtask-children" data-subtask-children="'+esc(key)+'"><summary>하위 작업 ('+children.length+')</summary><div class="todo-subtask-children-list">'+children.map(child=>renderSubtask(child,todoId,x.id)).join('')+'<div class="todo-subtask-add"><input maxlength="120" data-subtask-input="'+esc(todoId)+'|'+esc(x.id)+'" placeholder="하위 작업 추가"><select data-subtask-importance="'+esc(todoId)+'|'+esc(x.id)+'"><option value="high">높음</option><option value="medium" selected>보통</option><option value="low">낮음</option></select><button type="button" data-subtask-add="'+esc(todoId)+'|'+esc(x.id)+'">추가</button></div></div></details></div>'};
+const renderTodoItem=t=>{const scheduledDate=t.dueDate||t.date,overdue=scheduledDate<date&&!t.done,category=t.category==='work'?'업무':t.category==='personal'?'개인':'분류 없음',importance=t.importance==='high'?'★★★':t.importance==='low'?'★':'★★',subtasks=Array.isArray(t.subtasks)?sortTodos(t.subtasks):[],progress=getTodoProgress(t),progressMarkup=subtasks.length?'<div class="todo-progress"><progress class="todo-progress-bar" max="100" value="'+progress.percent+'" aria-label="'+esc(t.text)+' 진행률"></progress><small>진행률 '+progress.percent+'% · 완료 '+progress.done+'/'+progress.total+'</small></div>':'',linkedPlans=s.entries.filter(x=>x.todoId===t.id&&x.kind==='planned'),isExcluded=t.excluded===true;return '<article draggable="true" data-todo-sort="'+esc(t.id)+'" class="todo '+(t.done?'done':'')+(overdue?' overdue':'')+(isExcluded?' excluded':'')+' priority-'+(t.importance||'medium')+' category-'+(t.category==='personal'?'personal':'work')+'"><input type="checkbox" data-check="'+esc(t.id)+'" '+(t.done?'checked':'')+' aria-label="'+esc(t.text)+' 완료"><label class="todo-content">'+esc(t.text)+'<span class="todo-badges"><span class="todo-priority-badge">'+importance+'</span><span class="todo-category-badge">'+category+'</span>'+(t.dueDate?'<span class="todo-date-badge">기한 '+esc(t.dueDate)+'</span>':'')+(t.startTime?'<span class="todo-date-badge">시작 '+esc(t.startTime)+'</span>':'')+(Number.isInteger(t.estimatedMinutes)?'<span class="todo-date-badge">예상 '+fmt(t.estimatedMinutes)+'</span>':'')+(linkedPlans.length?'<span class="todo-date-badge">계획 '+linkedPlans.length+'개</span>':'')+(isExcluded?'<span class="todo-date-badge">제외됨</span>':'')+'</span><small class="todo-meta">등록 '+esc(t.date)+'</small>'+progressMarkup+(t.done?'<small class="todo-completed-date">완료일 '+esc(t.doneAt||'날짜 정보 없음')+'</small>':'')+(overdue?'<small class="todo-due">미완료 · '+(t.dueDate?'예정 날짜 ':'원래 날짜 ')+esc(scheduledDate)+'</small>':'')+'</label><div class="todo-actions"><button type="button" class="todo-action" data-todo-edit="'+esc(t.id)+'">수정</button><button type="button" class="todo-action '+(isExcluded?'':'todo-exclude-action')+'" data-todo-'+(isExcluded?'restore':'exclude')+'="'+esc(t.id)+'">'+(isExcluded?'복원':'제외')+'</button>'+(isExcluded||linkedPlans.length?'':'<button type="button" class="todo-action" data-todo-plan="'+esc(t.id)+'">계획 추가</button>')+'<button type="button" class="todo-action" data-todo-template-save="'+esc(t.id)+'">템플릿 저장</button><button type="button" class="todo-action delete" data-todo-del="'+esc(t.id)+'">삭제</button></div><details class="todo-subtasks" data-subtask-children="'+esc(t.id)+'|root"><summary>하위 작업 ('+subtasks.length+')</summary><div class="todo-subtask-list">'+subtasks.map(x=>renderSubtask(x,t.id,'root')).join('')+'<div class="todo-subtask-add"><input maxlength="120" data-subtask-input="'+esc(t.id)+'|root" placeholder="하위 작업 추가"><select data-subtask-importance="'+esc(t.id)+'|root" aria-label="하위 작업 중요도"><option value="high">높음</option><option value="medium" selected>보통</option><option value="low">낮음</option></select><button type="button" data-subtask-add="'+esc(t.id)+'|root">추가</button></div></div></details></article>'}
  if(todoView==='date'){
   const groups={};
   todoSource.forEach(t=>{const groupDate=t.done?(t.doneAt||t.date):(t.dueDate||t.date),groupKey=(t.done?'done:':'open:')+groupDate;(groups[groupKey]??={date:groupDate,done:t.done,items:[]}).items.push(t)});
@@ -375,37 +375,66 @@ function clearTodoPointerDrag(event){
  clearTimeout(todoPointerTimer);
  const drag=todoPointerDrag;todoPointerDrag=null;
  if(drag?.source){drag.source.draggable=true;drag.source.classList.remove('todo-pointer-dragging')}
- if(drag?.handle&&event){try{if(drag.handle.hasPointerCapture(event.pointerId))drag.handle.releasePointerCapture(event.pointerId)}catch{}}
+ if(drag?.source&&event){try{if(drag.source.hasPointerCapture(event.pointerId))drag.source.releasePointerCapture(event.pointerId)}catch{}}
  document.querySelectorAll('#todos .todo-pointer-drop-target').forEach(node=>node.classList.remove('todo-pointer-drop-target'));
 }
-function applyTodoPointerDrop(drag,target){
- if(!drag||!target)return;
+function locateSubtask(todoId,subtaskId){
+ const todo=s.todos.find(item=>item.id===todoId);if(!todo)return null;
+ const walk=(items,parent,parentId)=>{for(const item of items||[]){if(item.id===subtaskId)return{item,parent,parentId,todo};const found=walk(item.subtasks,item,item.id);if(found)return found}return null};
+ return walk(todo.subtasks,todo,'root');
+}
+function containsSubtask(item,id){return item?.id===id||(item?.subtasks||[]).some(child=>containsSubtask(child,id))}
+function applyTodoPointerDrop(drag,target,overTodo){
+ if(!drag)return;
  if(drag.type==='todo'){
+  if(!target||!target.matches('[data-todo-sort]'))return;
   const from=s.todos.find(item=>item.id===drag.id),to=s.todos.find(item=>item.id===target.dataset.todoSort);
   if(!from||!to||from.id===to.id||from.done||from.excluded||to.done||to.excluded)return;
   const ordered=s.todos.filter(item=>!item.excluded&&!item.done),fromIndex=ordered.findIndex(item=>item.id===from.id),targetIndex=ordered.findIndex(item=>item.id===to.id);
-  if(fromIndex<0||targetIndex<0)return;ordered.splice(fromIndex,1);const insertAt=fromIndex<targetIndex?targetIndex:targetIndex;ordered.splice(insertAt,0,from);ordered.forEach((item,i)=>item.order=i);if(save())render();return;
+  if(fromIndex<0||targetIndex<0)return;ordered.splice(fromIndex,1);ordered.splice(targetIndex,0,from);ordered.forEach((item,i)=>item.order=i);if(save())render();return;
  }
- const [todoId,sourceId,parentId]=drag.key.split('|'),[targetTodo,targetId,targetParent]=target.dataset.subtaskNode.split('|');
- if(todoId!==targetTodo||parentId!==targetParent||sourceId===targetId)return;
- const todo=s.todos.find(item=>item.id===todoId);if(!todo)return;
- const findParent=(items,id)=>id==='root'?todo:(items||[]).reduce((found,item)=>found||(item.id===id?item:findParent(item.subtasks,id)),null);
- const parent=findParent(todo.subtasks,parentId);if(!parent||!Array.isArray(parent.subtasks))return;
- const source=parent.subtasks.find(item=>item.id===sourceId),dest=parent.subtasks.find(item=>item.id===targetId);
- if(!source||!dest||(source.importance||'medium')!==(dest.importance||'medium'))return;
- const from=parent.subtasks.indexOf(source),to=parent.subtasks.indexOf(dest);parent.subtasks.splice(from,1);parent.subtasks.splice(from<to?to:to,0,source);parent.subtasks.forEach((item,i)=>item.order=i);if(save())render();
+ const source=locateSubtask(drag.todoId,drag.subtaskId);if(!source)return;
+ let destination=null;
+ if(target?.matches('[data-subtask-node]')){
+  const [targetTodoId,targetId]=target.dataset.subtaskNode.split('|');
+  destination=locateSubtask(targetTodoId,targetId);
+ }else if(overTodo?.matches('[data-todo-sort]')){
+  const todo=s.todos.find(item=>item.id===overTodo.dataset.todoSort);
+  if(todo)destination={item:todo,parent:todo,parentId:'root',todo};
+ }
+ if(destination){
+  if(destination.todo.id!==source.todo.id)return;
+  if(destination.parent===source.parent&&destination.parentId===source.parentId&&destination.item!==source.item){
+   if((source.item.importance||'medium')!==(destination.item.importance||'medium'))return;
+   const list=source.parent.subtasks||[],from=list.indexOf(source.item),to=list.indexOf(destination.item);
+   if(from<0||to<0)return;list.splice(from,1);list.splice(to,0,source.item);list.forEach((item,i)=>item.order=i);if(save())render();return;
+  }
+  if(destination.item===source.item||containsSubtask(source.item,destination.item.id))return;
+  const fromList=source.parent.subtasks||[],fromIndex=fromList.indexOf(source.item);if(fromIndex<0)return;
+  fromList.splice(fromIndex,1);fromList.forEach((item,i)=>item.order=i);
+  if(!Array.isArray(destination.item.subtasks))destination.item.subtasks=[];
+  destination.item.subtasks.push(source.item);destination.item.subtasks.forEach((item,i)=>item.order=i);
+  if(save())render();return;
+ }
+ // Dropping on the Todo list background promotes the subtask to a top-level Todo.
+ const fromList=source.parent.subtasks||[],fromIndex=fromList.indexOf(source.item);if(fromIndex<0)return;
+ fromList.splice(fromIndex,1);fromList.forEach((item,i)=>item.order=i);
+ const promoted={...source.item,date:source.item.date||date,category:source.item.category||'personal'};
+ s.todos.push(promoted);s.todos.forEach((item,i)=>{if(item.order==null)item.order=i});
+ if(save())render();
 }
 document.addEventListener('pointerdown',event=>{
- const handle=event.target.closest('[data-todo-drag-handle],[data-subtask-drag-handle]');
- if(!handle||event.pointerType!=='touch'||todoPointerDrag)return;
- const type=handle.hasAttribute('data-todo-drag-handle')?'todo':'subtask';
- const source=handle.closest(type==='todo'?'[data-todo-sort]':'[data-subtask-node]');
- if(!source)return;
- todoPointerDrag={type,id:source.dataset.todoSort,key:source.dataset.subtaskNode,source,handle,pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,active:false};
+ if(event.pointerType!=='touch'||todoPointerDrag)return;
+ if(event.target.closest('input,button,select,textarea,a,summary,[contenteditable="true"],[role="button"],.todo-actions'))return;
+ const subtask=event.target.closest('#todos [data-subtask-node]');
+ const todo=subtask?null:event.target.closest('#todos [data-todo-sort]');
+ const source=subtask||todo;if(!source)return;
+ const type=subtask?'subtask':'todo';
+ todoPointerDrag={type,id:source.dataset.todoSort,todoId:subtask?.dataset.subtaskNode.split('|')[0],subtaskId:subtask?.dataset.subtaskNode.split('|')[1],source,pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,active:false};
  todoPointerTimer=setTimeout(()=>{
   const drag=todoPointerDrag;if(!drag||drag.pointerId!==event.pointerId)return;
   drag.active=true;drag.source.draggable=false;drag.source.classList.add('todo-pointer-dragging');
-  try{drag.handle.setPointerCapture(event.pointerId)}catch{}
+  try{drag.source.setPointerCapture(event.pointerId)}catch{}
  },350);
 },true);
 window.addEventListener('pointermove',event=>{
@@ -413,16 +442,20 @@ window.addEventListener('pointermove',event=>{
  if(!drag.active){if(Math.hypot(event.clientX-drag.startX,event.clientY-drag.startY)>12)clearTodoPointerDrag(event);return}
  event.preventDefault();
  const under=document.elementFromPoint(event.clientX,event.clientY);
- const target=under?.closest(drag.type==='todo'?'#todos [data-todo-sort]':'#todos [data-subtask-node]');
+ const subtask=under?.closest('#todos [data-subtask-node]');
+ const todo=under?.closest('#todos [data-todo-sort]');
+ const target=subtask||todo||under?.closest('#todos');
  document.querySelectorAll('#todos .todo-pointer-drop-target').forEach(node=>node.classList.remove('todo-pointer-drop-target'));
  if(target&&target!==drag.source)target.classList.add('todo-pointer-drop-target');
 },{capture:true,passive:false});
 window.addEventListener('pointerup',event=>{
  const drag=todoPointerDrag;if(!drag||drag.pointerId!==event.pointerId)return;
  const under=document.elementFromPoint(event.clientX,event.clientY);
- const target=under?.closest(drag.type==='todo'?'#todos [data-todo-sort]':'#todos [data-subtask-node]');
+ const subtask=under?.closest('#todos [data-subtask-node]');
+ const todo=under?.closest('#todos [data-todo-sort]');
+ const list=under?.closest('#todos');
  clearTodoPointerDrag(event);
- if(drag.active&&target)applyTodoPointerDrop(drag,target);
+ if(drag.active)applyTodoPointerDrop(drag,subtask,todo||(list&&!subtask?null:null));
 },true);
 window.addEventListener('pointercancel',event=>{if(todoPointerDrag?.pointerId===event.pointerId)clearTodoPointerDrag(event)},true);
 
