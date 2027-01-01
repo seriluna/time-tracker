@@ -138,7 +138,7 @@ body{max-width:900px;padding:14px 12px 40px}
 .timeline-hour.is-drop-target .timeline-slot{outline:2px solid var(--accent,#a36d76);outline-offset:-2px;background:rgba(180,130,140,.10)}
 
 /* Long-press drag for Todo cards and nested subtasks without visible handles. */
-#todos [data-todo-sort],#todos [data-subtask-node]{user-select:none;-webkit-user-select:none}
+#todos [data-todo-sort],#todos [data-subtask-node]{user-select:none;-webkit-user-select:none;touch-action:none}
 #todos [data-todo-sort] .todo-actions,#todos [data-subtask-node] input,#todos [data-subtask-node] select,#todos [data-subtask-node] button{user-select:auto;-webkit-user-select:auto}
 .todo-pointer-dragging{opacity:.48;outline:2px dashed var(--accent,#a36d76);outline-offset:2px}
 .todo-pointer-drop-target{outline:2px solid var(--accent,#a36d76);outline-offset:2px;background:rgba(180,130,140,.10)}
