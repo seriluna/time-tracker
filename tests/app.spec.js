@@ -3021,6 +3021,9 @@ test('실제 모바일 터치 입력은 네이티브 HTML 드래그와 충돌하
   });
   const page = await context.newPage();
   await page.goto('/');
+  // The legacy form is intentionally hidden in the shipped UI; expose it for this form-handler setup.
+  await page.locator('#entryAdvancedFields').evaluate(el => { el.open = true; });
+  await page.locator('#entryForm').evaluate(el => { el.hidden = false; el.removeAttribute('aria-hidden'); });
 
   await page.locator('#name').fill('모바일 실제 터치 드래그 테스트');
   await page.locator('#start').fill('09:00');
