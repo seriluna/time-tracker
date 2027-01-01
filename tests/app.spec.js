@@ -3076,3 +3076,61 @@ test('실제 모바일 터치 입력은 네이티브 HTML 드래그와 충돌하
   expect(entry.end).toBe('11:30');
   await context.close();
 });
+
+
+test('모바일 터치 핸들로 Todo 작업 순서를 드래그해 변경하고 저장함', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const page = await context.newPage();
+  await page.goto('/');
+  await page.locator('[data-tab="todo"]').click();
+  for (const name of ['첫 번째 작업', '두 번째 작업']) {
+    await page.locator('#todoText').fill(name);
+    await page.locator('#todoForm button[type="submit"]').click();
+  }
+  const first = page.locator('#todos [data-todo-sort]').filter({ hasText: '첫 번째 작업' });
+  const second = page.locator('#todos [data-todo-sort]').filter({ hasText: '두 번째 작업' });
+  const handle = first.locator('[data-todo-drag-handle]');
+  await handle.scrollIntoViewIfNeeded();
+  await second.scrollIntoViewIfNeeded();
+  const start = await handle.evaluate(el => { const r=el.getBoundingClientRect(); return {x:r.left+r.width/2,y:r.top+r.height/2}; });
+  const end = await second.evaluate(el => { const r=el.getBoundingClientRect(); return {x:r.left+r.width/2,y:r.top+r.height/2}; });
+  const cdp = await context.newCDPSession(page);
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{id:1,...start,radiusX:5,radiusY:5,force:1}]});
+  await page.waitForTimeout(400);
+  for(let step=1;step<=5;step++) await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{id:1,x:start.x+(end.x-start.x)*step/5,y:start.y+(end.y-start.y)*step/5,radiusX:5,radiusY:5,force:1}]});
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('time-tracker-v1')));
+  const ordered=saved.todos.filter(x=>!x.done&&!x.excluded).sort((a,b)=>(a.order??0)-(b.order??0));
+  expect(ordered.map(x=>x.text)).toEqual(['두 번째 작업','첫 번째 작업']);
+  await context.close();
+});
+
+test('모바일 터치 핸들로 같은 부모의 하위 작업 순서를 드래그해 변경하고 저장함', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const page = await context.newPage();
+  await page.goto('/');
+  await page.locator('[data-tab="todo"]').click();
+  await page.locator('#todoText').fill('상위 작업');
+  await page.locator('#todoForm button[type="submit"]').click();
+  const card=page.locator('#todos [data-todo-sort]').filter({hasText:'상위 작업'});
+  await card.locator('details.todo-subtasks summary').click();
+  for(const name of ['첫 하위 작업','두 번째 하위 작업']){
+    await card.locator('[data-subtask-input]').first().fill(name);
+    await card.locator('[data-subtask-add]').first().click();
+  }
+  const first=card.locator('[data-subtask-node]').filter({hasText:'첫 하위 작업'}).first();
+  const second=card.locator('[data-subtask-node]').filter({hasText:'두 번째 하위 작업'}).first();
+  const handle=first.locator('[data-subtask-drag-handle]');
+  await handle.scrollIntoViewIfNeeded();
+  await second.scrollIntoViewIfNeeded();
+  const start=await handle.evaluate(el=>{const r=el.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}});
+  const end=await second.evaluate(el=>{const r=el.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}});
+  const cdp=await context.newCDPSession(page);
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{id:1,...start,radiusX:5,radiusY:5,force:1}]});
+  await page.waitForTimeout(400);
+  for(let step=1;step<=5;step++)await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{id:1,x:start.x+(end.x-start.x)*step/5,y:start.y+(end.y-start.y)*step/5,radiusX:5,radiusY:5,force:1}]});
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('time-tracker-v1')));
+  expect(saved.todos[0].subtasks.map(x=>x.text)).toEqual(['두 번째 하위 작업','첫 하위 작업']);
+  await context.close();
+});
