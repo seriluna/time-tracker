@@ -383,8 +383,8 @@ function applyTodoPointerDrop(drag,target){
  if(drag.type==='todo'){
   const from=s.todos.find(item=>item.id===drag.id),to=s.todos.find(item=>item.id===target.dataset.todoSort);
   if(!from||!to||from.id===to.id||from.done||from.excluded||to.done||to.excluded)return;
-  const ordered=s.todos.filter(item=>!item.excluded&&!item.done&&item.id!==from.id),index=ordered.findIndex(item=>item.id===to.id);
-  if(index<0)return;ordered.splice(index,0,from);ordered.forEach((item,i)=>item.order=i);if(save())render();return;
+  const ordered=s.todos.filter(item=>!item.excluded&&!item.done),fromIndex=ordered.findIndex(item=>item.id===from.id),targetIndex=ordered.findIndex(item=>item.id===to.id);
+  if(fromIndex<0||targetIndex<0)return;ordered.splice(fromIndex,1);const insertAt=fromIndex<targetIndex?targetIndex:targetIndex;ordered.splice(insertAt,0,from);ordered.forEach((item,i)=>item.order=i);if(save())render();return;
  }
  const [todoId,sourceId,parentId]=drag.key.split('|'),[targetTodo,targetId,targetParent]=target.dataset.subtaskNode.split('|');
  if(todoId!==targetTodo||parentId!==targetParent||sourceId===targetId)return;
@@ -393,7 +393,7 @@ function applyTodoPointerDrop(drag,target){
  const parent=findParent(todo.subtasks,parentId);if(!parent||!Array.isArray(parent.subtasks))return;
  const source=parent.subtasks.find(item=>item.id===sourceId),dest=parent.subtasks.find(item=>item.id===targetId);
  if(!source||!dest||(source.importance||'medium')!==(dest.importance||'medium'))return;
- const from=parent.subtasks.indexOf(source),to=parent.subtasks.indexOf(dest);parent.subtasks.splice(from,1);parent.subtasks.splice(to,0,source);parent.subtasks.forEach((item,i)=>item.order=i);if(save())render();
+ const from=parent.subtasks.indexOf(source),to=parent.subtasks.indexOf(dest);parent.subtasks.splice(from,1);parent.subtasks.splice(from<to?to:to,0,source);parent.subtasks.forEach((item,i)=>item.order=i);if(save())render();
 }
 document.addEventListener('pointerdown',event=>{
  const handle=event.target.closest('[data-todo-drag-handle],[data-subtask-drag-handle]');
