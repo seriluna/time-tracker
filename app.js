@@ -374,7 +374,7 @@ let todoPointerDrag=null,todoPointerTimer=null;
 function clearTodoPointerDrag(event){
  clearTimeout(todoPointerTimer);
  const drag=todoPointerDrag;todoPointerDrag=null;
- if(drag?.source){drag.source.draggable=true;drag.source.classList.remove('todo-pointer-dragging')}
+ if(drag?.source){drag.source.draggable=drag.wasDraggable;drag.source.classList.remove('todo-pointer-dragging')}
  if(drag?.source&&event){try{if(drag.source.hasPointerCapture(event.pointerId))drag.source.releasePointerCapture(event.pointerId)}catch{}}
  document.querySelectorAll('#todos .todo-pointer-drop-target').forEach(node=>node.classList.remove('todo-pointer-drop-target'));
 }
@@ -402,6 +402,7 @@ function applyTodoPointerDrop(drag,target,overTodo,overList){
   const todo=s.todos.find(item=>item.id===overTodo.dataset.todoSort);
   if(todo)destination={item:todo,parent:todo,parentId:'root',todo};
  }
+ if(destination&&destination.todo.id===source.todo.id&&destination.item===source.todo)destination=null;
  if(destination){
   if(destination.todo.id===source.todo.id&&destination.parent===source.parent&&destination.parentId===source.parentId&&destination.item!==source.item){
    if((source.item.importance||'medium')!==(destination.item.importance||'medium'))return;
@@ -430,7 +431,8 @@ document.addEventListener('pointerdown',event=>{
  const todo=subtask?null:event.target.closest('#todos [data-todo-sort]');
  const source=subtask||todo;if(!source)return;
  const type=subtask?'subtask':'todo';
- todoPointerDrag={type,id:source.dataset.todoSort,todoId:subtask?.dataset.subtaskNode.split('|')[0],subtaskId:subtask?.dataset.subtaskNode.split('|')[1],source,pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,active:false};
+ todoPointerDrag={type,id:source.dataset.todoSort,todoId:subtask?.dataset.subtaskNode.split('|')[0],subtaskId:subtask?.dataset.subtaskNode.split('|')[1],source,wasDraggable:source.draggable,pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,active:false};
+ source.draggable=false;
  todoPointerTimer=setTimeout(()=>{
   const drag=todoPointerDrag;if(!drag||drag.pointerId!==event.pointerId)return;
   drag.active=true;drag.source.draggable=false;drag.source.classList.add('todo-pointer-dragging');
