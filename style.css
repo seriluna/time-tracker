@@ -137,9 +137,8 @@ body{max-width:900px;padding:14px 12px 40px}
 .timeline-item.is-dragging{opacity:.55;outline:2px dashed var(--accent,#a36d76);touch-action:none}
 .timeline-hour.is-drop-target .timeline-slot{outline:2px solid var(--accent,#a36d76);outline-offset:-2px;background:rgba(180,130,140,.10)}
 
-/* Explicit touch handles for reordering Todo cards and nested subtasks. */
-.todo-drag-handle{display:inline-flex;align-items:center;justify-content:center;flex:0 0 28px;width:28px;height:32px;min-height:32px;padding:0;border:0;border-radius:7px;background:transparent;color:#85899a;font-size:19px;line-height:1;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
-.todo-drag-handle:active{background:#eee9e9;color:var(--accent,#a36d76);cursor:grabbing}
-.todo-subtask-drag-handle{flex-basis:24px;width:24px;height:28px;min-height:28px;font-size:16px}
+/* Long-press drag for Todo cards and nested subtasks without visible handles. */
+#todos [data-todo-sort],#todos [data-subtask-node]{user-select:none;-webkit-user-select:none;touch-action:none}
+#todos [data-todo-sort] .todo-actions,#todos [data-subtask-node] input,#todos [data-subtask-node] select,#todos [data-subtask-node] button{user-select:auto;-webkit-user-select:auto}
 .todo-pointer-dragging{opacity:.48;outline:2px dashed var(--accent,#a36d76);outline-offset:2px}
 .todo-pointer-drop-target{outline:2px solid var(--accent,#a36d76);outline-offset:2px;background:rgba(180,130,140,.10)}
