@@ -3100,7 +3100,12 @@ test('모바일에서 길게 눌러 Todo 작업 순서를 드래그해 변경하
   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{id:1,...start,radiusX:5,radiusY:5,force:1}]});
   await page.waitForTimeout(400);
   expect(await first.evaluate(el=>el.classList.contains('todo-pointer-dragging'))).toBe(true);
-  for(let step=1;step<=5;step++) await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{id:1,x:start.x+(end.x-start.x)*step/5,y:start.y+(end.y-start.y)*step/5,radiusX:5,radiusY:5,force:1}]});
+  for(let step=1;step<=5;step++) {
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{id:1,x:start.x+(end.x-start.x)*step/5,y:start.y+(end.y-start.y)*step/5,radiusX:5,radiusY:5,force:1}]});
+    await page.waitForTimeout(20);
+  }
+  const dropTargetDetected=await second.evaluate(el=>el.classList.contains('todo-pointer-drop-target'));
+  expect(dropTargetDetected).toBe(true);
   await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('time-tracker-v1')));
   const ordered=saved.todos.filter(x=>!x.done&&!x.excluded).sort((a,b)=>(a.order??0)-(b.order??0));
