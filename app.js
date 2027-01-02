@@ -458,7 +458,8 @@ window.addEventListener('pointermove',event=>{
 },{capture:true,passive:false});
 window.addEventListener('pointerup',event=>{
  const drag=todoPointerDrag;if(!drag||drag.pointerId!==event.pointerId)return;
- const nodesAtPoint=selector=>[...document.querySelectorAll(selector)].filter(node=>{const rect=node.getBoundingClientRect();return event.clientX>=rect.left&&event.clientX<=rect.right&&event.clientY>=rect.top&&event.clientY<=rect.bottom});
+ const x=Number.isFinite(event.clientX)&&event.clientX!==0?event.clientX:drag.lastX,y=Number.isFinite(event.clientY)&&event.clientY!==0?event.clientY:drag.lastY;
+ const nodesAtPoint=selector=>[...document.querySelectorAll(selector)].filter(node=>{const rect=node.getBoundingClientRect();return x>=rect.left&&x<=rect.right&&y>=rect.top&&y<=rect.bottom});
  const subtask=nodesAtPoint('#todos [data-subtask-node]').filter(node=>node!==drag.source).at(-1)||null;
  const todo=nodesAtPoint('#todos [data-todo-sort]').filter(node=>node!==drag.source).at(-1)||null;
  const listNode=document.querySelector('#todos');
