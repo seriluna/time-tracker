@@ -371,9 +371,36 @@ document.addEventListener('drop',e=>{const target=e.target.closest('[data-subtas
 
 
 let todoPointerDrag=null,todoPointerTimer=null;
+function todoDragScrollTarget(){
+ const list=document.querySelector('#todos');let node=list;
+ while(node&&node!==document.body){
+  const style=getComputedStyle(node);
+  if(/auto|scroll/.test(style.overflowY)&&node.scrollHeight>node.clientHeight+1)return node;
+  node=node.parentElement;
+ }
+ return window;
+}
+function runTodoDragAutoScroll(drag){
+ if(!drag||drag.scrollFrame)return;
+ const tick=()=>{
+  if(todoPointerDrag!==drag||!drag.active){drag.scrollFrame=null;return}
+  const target=drag.scrollTarget||(drag.scrollTarget=todoDragScrollTarget());
+  const rect=target===window?{top:0,bottom:window.innerHeight}:target.getBoundingClientRect();
+  const edge=76,y=drag.lastY;let delta=0;
+  if(y<rect.top+edge)delta=-Math.ceil(5+((rect.top+edge-y)/edge)*13);
+  else if(y>rect.bottom-edge)delta=Math.ceil(5+((y-(rect.bottom-edge))/edge)*13);
+  if(delta){
+   if(target===window)window.scrollBy(0,delta);
+   else target.scrollTop+=delta;
+  }
+  drag.scrollFrame=requestAnimationFrame(tick);
+ };
+ drag.scrollFrame=requestAnimationFrame(tick);
+}
 function clearTodoPointerDrag(event){
  clearTimeout(todoPointerTimer);
  const drag=todoPointerDrag;todoPointerDrag=null;
+ if(drag?.scrollFrame)cancelAnimationFrame(drag.scrollFrame);
  if(drag?.source){drag.source.draggable=drag.wasDraggable;drag.source.classList.remove('todo-pointer-dragging')}
  if(drag?.source&&event){try{if(drag.source.hasPointerCapture(event.pointerId))drag.source.releasePointerCapture(event.pointerId)}catch{}}
  document.querySelectorAll('#todos .todo-pointer-drop-target').forEach(node=>node.classList.remove('todo-pointer-drop-target'));
@@ -446,7 +473,7 @@ window.addEventListener('touchmove',event=>{
 window.addEventListener('pointermove',event=>{
  const drag=todoPointerDrag;if(!drag||drag.pointerId!==event.pointerId)return;
  if(!drag.active){if(Math.hypot(event.clientX-drag.startX,event.clientY-drag.startY)>12)clearTodoPointerDrag(event);return}
- event.preventDefault();drag.lastX=event.clientX;drag.lastY=event.clientY;
+ event.preventDefault();drag.lastX=event.clientX;drag.lastY=event.clientY;runTodoDragAutoScroll(drag);
  const x=Number.isFinite(event.clientX)&&event.clientX!==0?event.clientX:drag.lastX,y=Number.isFinite(event.clientY)&&event.clientY!==0?event.clientY:drag.lastY;
  const nodesAtPoint=selector=>[...document.querySelectorAll(selector)].filter(node=>{const rect=node.getBoundingClientRect();return x>=rect.left&&x<=rect.right&&y>=rect.top&&y<=rect.bottom});
  const under=document.elementFromPoint(x,y);
