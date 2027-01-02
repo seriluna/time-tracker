@@ -446,9 +446,9 @@ window.addEventListener('pointermove',event=>{
  event.preventDefault();drag.lastX=event.clientX;drag.lastY=event.clientY;
  const x=Number.isFinite(event.clientX)&&event.clientX!==0?event.clientX:drag.lastX,y=Number.isFinite(event.clientY)&&event.clientY!==0?event.clientY:drag.lastY;
  const nodesAtPoint=selector=>[...document.querySelectorAll(selector)].filter(node=>{const rect=node.getBoundingClientRect();return x>=rect.left&&x<=rect.right&&y>=rect.top&&y<=rect.bottom});
- const subtask=nodesAtPoint('#todos [data-subtask-node]').filter(node=>node!==drag.source).at(-1)||null;
- const todo=nodesAtPoint('#todos [data-todo-sort]').filter(node=>node!==drag.source).at(-1)||null;
- const under=document.elementFromPoint(event.clientX,event.clientY);
+ const under=document.elementFromPoint(x,y);
+ const subtask=nodesAtPoint('#todos [data-subtask-node]').filter(node=>node!==drag.source).at(-1)||under?.closest('#todos [data-subtask-node]')||null;
+ const todo=nodesAtPoint('#todos [data-todo-sort]').filter(node=>node!==drag.source).at(-1)||under?.closest('#todos [data-todo-sort]')||null;
  const target=subtask||todo||under?.closest('#todos');
  const listNode=document.querySelector('#todos'),listRect=listNode?.getBoundingClientRect();
  drag.lastTarget=subtask||null;drag.lastTodo=todo||null;
