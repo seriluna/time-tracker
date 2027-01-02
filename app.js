@@ -440,6 +440,9 @@ document.addEventListener('pointerdown',event=>{
   try{drag.source.setPointerCapture(event.pointerId)}catch{}
  },350);
 },true);
+window.addEventListener('touchmove',event=>{
+ if(todoPointerDrag?.active)event.preventDefault();
+},{capture:true,passive:false});
 window.addEventListener('pointermove',event=>{
  const drag=todoPointerDrag;if(!drag||drag.pointerId!==event.pointerId)return;
  if(!drag.active){if(Math.hypot(event.clientX-drag.startX,event.clientY-drag.startY)>12)clearTodoPointerDrag(event);return}
