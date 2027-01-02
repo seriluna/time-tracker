@@ -3081,7 +3081,7 @@ test('실제 모바일 터치 입력은 네이티브 HTML 드래그와 충돌하
 test('모바일에서 길게 눌러 Todo 작업 순서를 드래그해 변경하고 저장함', async ({ browser }) => {
   // Keep both cards inside the emulated mobile viewport so the synthetic touch
   // starts and ends at real, visible hit-test coordinates.
-  const context = await browser.newContext({ viewport: { width: 390, height: 1200 }, isMobile: true, hasTouch: true });
+  const context = await browser.newContext({ viewport: { width: 390, height: 1800 }, isMobile: true, hasTouch: true });
   const page = await context.newPage();
   await page.goto('/');
   await page.locator('[data-tab="todo"]').click();
@@ -3094,12 +3094,15 @@ test('모바일에서 길게 눌러 Todo 작업 순서를 드래그해 변경하
   const handle = first.locator('.todo-content');
   await page.locator('#todos').scrollIntoViewIfNeeded();
   const start = await handle.evaluate(el => { const r=el.getBoundingClientRect(); return {x:r.left+r.width/2,y:r.top+r.height/2,visible:r.top>=0&&r.bottom<=window.innerHeight}; });
-  const end = await second.evaluate(el => { const r=el.getBoundingClientRect(); return {x:r.left+r.width/2,y:r.top+r.height/2,visible:r.top>=0&&r.bottom<=window.innerHeight}; });
-  expect(start.visible && end.visible).toBe(true);
+  expect(start.visible).toBe(true);
   const cdp = await context.newCDPSession(page);
   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{id:1,...start,radiusX:5,radiusY:5,force:1}]});
   await page.waitForTimeout(400);
   expect(await first.evaluate(el=>el.classList.contains('todo-pointer-dragging'))).toBe(true);
+  // Long-press can expand/reflow the source card; measure the destination only
+  // after that layout change so the synthetic touch ends inside the live target.
+  const end = await second.evaluate(el => { const r=el.getBoundingClientRect(); return {x:r.left+r.width/2,y:r.top+r.height/2,visible:r.top>=0&&r.bottom<=window.innerHeight}; });
+  expect(end.visible).toBe(true);
   for(let step=1;step<=5;step++) {
     await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{id:1,x:start.x+(end.x-start.x)*step/5,y:start.y+(end.y-start.y)*step/5,radiusX:5,radiusY:5,force:1}]});
     await page.waitForTimeout(20);
