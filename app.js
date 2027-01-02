@@ -421,7 +421,7 @@ function applyTodoPointerDrop(drag,target,overTodo,overList){
  if(!overList)return;
  const fromList=source.parent.subtasks||[],fromIndex=fromList.indexOf(source.item);if(fromIndex<0)return;
  fromList.splice(fromIndex,1);fromList.forEach((item,i)=>item.order=i);
- const promoted={...source.item,date:source.item.date||date,category:source.item.category||'personal'};
+ const promoted={...source.item,date:source.item.date||$('day').value||today(),category:source.item.category||'personal'};
  s.todos.push(promoted);s.todos.forEach((item,i)=>{if(item.order==null)item.order=i});
  if(save())render();
 }
@@ -432,7 +432,7 @@ document.addEventListener('pointerdown',event=>{
  const todo=subtask?null:event.target.closest('#todos [data-todo-sort]');
  const source=subtask||todo;if(!source)return;
  const type=subtask?'subtask':'todo';
- todoPointerDrag={type,id:source.dataset.todoSort,todoId:subtask?.dataset.subtaskNode.split('|')[0],subtaskId:subtask?.dataset.subtaskNode.split('|')[1],source,wasDraggable:source.draggable,pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,active:false,lastTarget:null,lastTodo:null,lastOverList:false};
+ todoPointerDrag={type,id:source.dataset.todoSort,todoId:subtask?.dataset.subtaskNode.split('|')[0],subtaskId:subtask?.dataset.subtaskNode.split('|')[1],source,wasDraggable:source.draggable,pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,lastX:event.clientX,lastY:event.clientY,active:false,lastTarget:null,lastTodo:null,lastOverList:false};
  source.draggable=false;
  todoPointerTimer=setTimeout(()=>{
   const drag=todoPointerDrag;if(!drag||drag.pointerId!==event.pointerId)return;
@@ -443,8 +443,9 @@ document.addEventListener('pointerdown',event=>{
 window.addEventListener('pointermove',event=>{
  const drag=todoPointerDrag;if(!drag||drag.pointerId!==event.pointerId)return;
  if(!drag.active){if(Math.hypot(event.clientX-drag.startX,event.clientY-drag.startY)>12)clearTodoPointerDrag(event);return}
- event.preventDefault();
- const nodesAtPoint=selector=>[...document.querySelectorAll(selector)].filter(node=>{const rect=node.getBoundingClientRect();return event.clientX>=rect.left&&event.clientX<=rect.right&&event.clientY>=rect.top&&event.clientY<=rect.bottom});
+ event.preventDefault();drag.lastX=event.clientX;drag.lastY=event.clientY;
+ const x=Number.isFinite(event.clientX)&&event.clientX!==0?event.clientX:drag.lastX,y=Number.isFinite(event.clientY)&&event.clientY!==0?event.clientY:drag.lastY;
+ const nodesAtPoint=selector=>[...document.querySelectorAll(selector)].filter(node=>{const rect=node.getBoundingClientRect();return x>=rect.left&&x<=rect.right&&y>=rect.top&&y<=rect.bottom});
  const subtask=nodesAtPoint('#todos [data-subtask-node]').filter(node=>node!==drag.source).at(-1)||null;
  const todo=nodesAtPoint('#todos [data-todo-sort]').filter(node=>node!==drag.source).at(-1)||null;
  const under=document.elementFromPoint(event.clientX,event.clientY);
@@ -462,7 +463,7 @@ window.addEventListener('pointerup',event=>{
  const todo=nodesAtPoint('#todos [data-todo-sort]').filter(node=>node!==drag.source).at(-1)||null;
  const listNode=document.querySelector('#todos');
  const listRect=listNode?.getBoundingClientRect();
- const list=!!listRect&&event.clientX>=listRect.left&&event.clientX<=listRect.right&&event.clientY>=listRect.top&&event.clientY<=listRect.bottom;
+ const list=!!listRect&&x>=listRect.left&&x<=listRect.right&&y>=listRect.top&&y<=listRect.bottom;
  const dropSubtask=subtask&&subtask!==drag.source?subtask:drag.lastTarget;
  const dropTodo=todo&&todo!==drag.source?todo:drag.lastTodo;
  const overList=list||drag.lastOverList;
