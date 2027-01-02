@@ -3079,7 +3079,9 @@ test('실제 모바일 터치 입력은 네이티브 HTML 드래그와 충돌하
 
 
 test('모바일에서 길게 눌러 Todo 작업 순서를 드래그해 변경하고 저장함', async ({ browser }) => {
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  // Keep both cards inside the emulated mobile viewport so the synthetic touch
+  // starts and ends at real, visible hit-test coordinates.
+  const context = await browser.newContext({ viewport: { width: 390, height: 1200 }, isMobile: true, hasTouch: true });
   const page = await context.newPage();
   await page.goto('/');
   await page.locator('[data-tab="todo"]').click();
@@ -3090,10 +3092,10 @@ test('모바일에서 길게 눌러 Todo 작업 순서를 드래그해 변경하
   const first = page.locator('#todos [data-todo-sort]').filter({ hasText: '첫 번째 작업' });
   const second = page.locator('#todos [data-todo-sort]').filter({ hasText: '두 번째 작업' });
   const handle = first.locator('.todo-content');
-  await handle.scrollIntoViewIfNeeded();
-  await second.scrollIntoViewIfNeeded();
-  const start = await handle.evaluate(el => { const r=el.getBoundingClientRect(); return {x:r.left+r.width/2,y:r.top+r.height/2}; });
-  const end = await second.evaluate(el => { const r=el.getBoundingClientRect(); return {x:r.left+r.width/2,y:r.top+r.height/2}; });
+  await page.locator('#todos').scrollIntoViewIfNeeded();
+  const start = await handle.evaluate(el => { const r=el.getBoundingClientRect(); return {x:r.left+r.width/2,y:r.top+r.height/2,visible:r.top>=0&&r.bottom<=window.innerHeight}; });
+  const end = await second.evaluate(el => { const r=el.getBoundingClientRect(); return {x:r.left+r.width/2,y:r.top+r.height/2,visible:r.top>=0&&r.bottom<=window.innerHeight}; });
+  expect(start.visible && end.visible).toBe(true);
   const cdp = await context.newCDPSession(page);
   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{id:1,...start,radiusX:5,radiusY:5,force:1}]});
   await page.waitForTimeout(400);
