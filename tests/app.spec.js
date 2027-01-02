@@ -3078,7 +3078,7 @@ test('실제 모바일 터치 입력은 네이티브 HTML 드래그와 충돌하
 });
 
 
-test('모바일 터치 핸들로 Todo 작업 순서를 드래그해 변경하고 저장함', async ({ browser }) => {
+test('모바일에서 길게 눌러 Todo 작업 순서를 드래그해 변경하고 저장함', async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const page = await context.newPage();
   await page.goto('/');
@@ -3097,6 +3097,7 @@ test('모바일 터치 핸들로 Todo 작업 순서를 드래그해 변경하고
   const cdp = await context.newCDPSession(page);
   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{id:1,...start,radiusX:5,radiusY:5,force:1}]});
   await page.waitForTimeout(400);
+  expect(await first.evaluate(el=>el.classList.contains('todo-pointer-dragging'))).toBe(true);
   for(let step=1;step<=5;step++) await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{id:1,x:start.x+(end.x-start.x)*step/5,y:start.y+(end.y-start.y)*step/5,radiusX:5,radiusY:5,force:1}]});
   await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('time-tracker-v1')));
