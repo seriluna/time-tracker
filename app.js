@@ -460,8 +460,9 @@ window.addEventListener('pointerup',event=>{
  const drag=todoPointerDrag;if(!drag||drag.pointerId!==event.pointerId)return;
  const x=Number.isFinite(event.clientX)&&event.clientX!==0?event.clientX:drag.lastX,y=Number.isFinite(event.clientY)&&event.clientY!==0?event.clientY:drag.lastY;
  const nodesAtPoint=selector=>[...document.querySelectorAll(selector)].filter(node=>{const rect=node.getBoundingClientRect();return x>=rect.left&&x<=rect.right&&y>=rect.top&&y<=rect.bottom});
- const subtask=nodesAtPoint('#todos [data-subtask-node]').filter(node=>node!==drag.source).at(-1)||null;
- const todo=nodesAtPoint('#todos [data-todo-sort]').filter(node=>node!==drag.source).at(-1)||null;
+ const hit=document.elementFromPoint(x,y);
+ const subtask=nodesAtPoint('#todos [data-subtask-node]').filter(node=>node!==drag.source).at(-1)||hit?.closest('#todos [data-subtask-node]')||null;
+ const todo=nodesAtPoint('#todos [data-todo-sort]').filter(node=>node!==drag.source).at(-1)||hit?.closest('#todos [data-todo-sort]')||null;
  const listNode=document.querySelector('#todos');
  const listRect=listNode?.getBoundingClientRect();
  const list=!!listRect&&x>=listRect.left&&x<=listRect.right&&y>=listRect.top&&y<=listRect.bottom;
