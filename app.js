@@ -448,7 +448,8 @@ window.addEventListener('pointermove',event=>{
  const nodesAtPoint=selector=>[...document.querySelectorAll(selector)].filter(node=>{const rect=node.getBoundingClientRect();return x>=rect.left&&x<=rect.right&&y>=rect.top&&y<=rect.bottom});
  const under=document.elementFromPoint(x,y);
  const subtask=nodesAtPoint('#todos [data-subtask-node]').filter(node=>node!==drag.source).at(-1)||under?.closest('#todos [data-subtask-node]')||null;
- const todo=nodesAtPoint('#todos [data-todo-sort]').filter(node=>node!==drag.source).at(-1)||under?.closest('#todos [data-todo-sort]')||null;
+ const underTodo=under?.closest('#todos [data-todo-sort]')||null;
+ const todo=nodesAtPoint('#todos [data-todo-sort]').filter(node=>node!==drag.source).at(-1)||(underTodo!==drag.source?underTodo:null);
  const target=subtask||todo||under?.closest('#todos');
  const listNode=document.querySelector('#todos'),listRect=listNode?.getBoundingClientRect();
  drag.lastTarget=subtask||null;drag.lastTodo=todo||null;
@@ -462,7 +463,8 @@ window.addEventListener('pointerup',event=>{
  const nodesAtPoint=selector=>[...document.querySelectorAll(selector)].filter(node=>{const rect=node.getBoundingClientRect();return x>=rect.left&&x<=rect.right&&y>=rect.top&&y<=rect.bottom});
  const hit=document.elementFromPoint(x,y);
  const subtask=nodesAtPoint('#todos [data-subtask-node]').filter(node=>node!==drag.source).at(-1)||hit?.closest('#todos [data-subtask-node]')||null;
- const todo=nodesAtPoint('#todos [data-todo-sort]').filter(node=>node!==drag.source).at(-1)||hit?.closest('#todos [data-todo-sort]')||null;
+ const hitTodo=hit?.closest('#todos [data-todo-sort]')||null;
+ const todo=nodesAtPoint('#todos [data-todo-sort]').filter(node=>node!==drag.source).at(-1)||(hitTodo!==drag.source?hitTodo:null);
  const listNode=document.querySelector('#todos');
  const listRect=listNode?.getBoundingClientRect();
  const list=!!listRect&&x>=listRect.left&&x<=listRect.right&&y>=listRect.top&&y<=listRect.bottom;
