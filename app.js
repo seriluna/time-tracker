@@ -467,7 +467,11 @@ window.addEventListener('pointerup',event=>{
  const listRect=listNode?.getBoundingClientRect();
  const list=!!listRect&&x>=listRect.left&&x<=listRect.right&&y>=listRect.top&&y<=listRect.bottom;
  const dropSubtask=subtask&&subtask!==drag.source?subtask:drag.lastTarget;
- const dropTodo=todo&&todo!==drag.source?todo:drag.lastTodo;
+ const nearestTodo=drag.type==='todo'?[...document.querySelectorAll('#todos [data-todo-sort]')].filter(node=>node!==drag.source).sort((a,b)=>{
+  const distance=node=>{const rect=node.getBoundingClientRect(),dx=Math.max(rect.left-x,0,x-rect.right),dy=Math.max(rect.top-y,0,y-rect.bottom);return dx*dx+dy*dy};
+  return distance(a)-distance(b);
+ })[0]||null:null;
+ const dropTodo=todo&&todo!==drag.source?todo:drag.lastTodo||nearestTodo;
  const overList=list||drag.lastOverList;
  clearTodoPointerDrag(event);
  if(drag.active)applyTodoPointerDrop(drag,dropSubtask,dropTodo,overList);
