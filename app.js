@@ -483,7 +483,7 @@ window.addEventListener('pointermove',event=>{
  const target=subtask||todo||under?.closest('#todos');
  const listNode=document.querySelector('#todos'),listRect=listNode?.getBoundingClientRect();
  drag.lastTarget=subtask||null;drag.lastTodo=todo||null;
- drag.lastOverList=!!listRect&&event.clientX>=listRect.left&&event.clientX<=listRect.right&&event.clientY>=listRect.top&&event.clientY<=listRect.bottom;
+ drag.lastOverList=!!listRect&&event.clientX>=listRect.left&&event.clientX<=listRect.right&&(drag.lastOverList||(event.clientY>=listRect.top&&event.clientY<=listRect.bottom));
  document.querySelectorAll('#todos .todo-pointer-drop-target').forEach(node=>node.classList.remove('todo-pointer-drop-target'));
  if(target&&target!==drag.source)target.classList.add('todo-pointer-drop-target');
 },{capture:true,passive:false});
