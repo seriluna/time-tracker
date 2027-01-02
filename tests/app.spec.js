@@ -3097,6 +3097,14 @@ test('모바일에서 길게 눌러 Todo 작업 순서를 드래그해 변경하
   expect(start.visible).toBe(true);
   await page.evaluate(() => {
     window.__todoPointerMoves = [];
+    window.__todoPointerEvents = [];
+    for (const type of ['pointermove','pointerup','pointercancel','lostpointercapture']) {
+      window.addEventListener(type, event => window.__todoPointerEvents.push({
+        type, pointerType: event.pointerType, pointerId: event.pointerId,
+        x: event.clientX, y: event.clientY,
+        target: event.target?.outerHTML?.slice(0, 120)
+      }), true);
+    }
     window.addEventListener('pointermove', event => window.__todoPointerMoves.push({
       pointerType: event.pointerType, pointerId: event.pointerId,
       x: event.clientX, y: event.clientY,
@@ -3118,7 +3126,7 @@ test('모바일에서 길게 눌러 Todo 작업 순서를 드래그해 변경하
   const dragDiagnostics=await page.evaluate(({start,end})=>{
     const source=document.querySelector('#todos [data-todo-sort]')?.getBoundingClientRect();
     const cards=[...document.querySelectorAll('#todos [data-todo-sort]')].map(el=>({text:el.innerText,rect:(()=>{const r=el.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height}})(),drop:el.classList.contains('todo-pointer-drop-target'),dragging:el.classList.contains('todo-pointer-dragging')}));
-    return {start,end,viewport:{width:innerWidth,height:innerHeight,scrollY},source:source&&{x:source.x,y:source.y,width:source.width,height:source.height},cards,hit:document.elementFromPoint(end.x,end.y)?.outerHTML?.slice(0,300),pointerMoves:window.__todoPointerMoves};
+    return {start,end,viewport:{width:innerWidth,height:innerHeight,scrollY},source:source&&{x:source.x,y:source.y,width:source.width,height:source.height},cards,hit:document.elementFromPoint(end.x,end.y)?.outerHTML?.slice(0,300),pointerMoves:window.__todoPointerMoves,pointerEvents:window.__todoPointerEvents};
   },{start,end});
   const dropTargetDetected=await second.evaluate(el=>el.classList.contains('todo-pointer-drop-target'));
   expect(dropTargetDetected,JSON.stringify(dragDiagnostics)).toBe(true);
