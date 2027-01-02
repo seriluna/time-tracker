@@ -3095,6 +3095,14 @@ test('모바일에서 길게 눌러 Todo 작업 순서를 드래그해 변경하
   await page.locator('#todos').scrollIntoViewIfNeeded();
   const start = await handle.evaluate(el => { const r=el.getBoundingClientRect(); return {x:r.left+r.width/2,y:r.top+r.height/2,visible:r.top>=0&&r.bottom<=window.innerHeight}; });
   expect(start.visible).toBe(true);
+  await page.evaluate(() => {
+    window.__todoPointerMoves = [];
+    window.addEventListener('pointermove', event => window.__todoPointerMoves.push({
+      pointerType: event.pointerType, pointerId: event.pointerId,
+      x: event.clientX, y: event.clientY,
+      target: event.target?.outerHTML?.slice(0, 120)
+    }), true);
+  });
   const cdp = await context.newCDPSession(page);
   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{id:1,...start,radiusX:5,radiusY:5,force:1}]});
   await page.waitForTimeout(400);
@@ -3110,7 +3118,7 @@ test('모바일에서 길게 눌러 Todo 작업 순서를 드래그해 변경하
   const dragDiagnostics=await page.evaluate(({start,end})=>{
     const source=document.querySelector('#todos [data-todo-sort]')?.getBoundingClientRect();
     const cards=[...document.querySelectorAll('#todos [data-todo-sort]')].map(el=>({text:el.innerText,rect:(()=>{const r=el.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height}})(),drop:el.classList.contains('todo-pointer-drop-target'),dragging:el.classList.contains('todo-pointer-dragging')}));
-    return {start,end,viewport:{width:innerWidth,height:innerHeight,scrollY},source:source&&{x:source.x,y:source.y,width:source.width,height:source.height},cards,hit:document.elementFromPoint(end.x,end.y)?.outerHTML?.slice(0,300)};
+    return {start,end,viewport:{width:innerWidth,height:innerHeight,scrollY},source:source&&{x:source.x,y:source.y,width:source.width,height:source.height},cards,hit:document.elementFromPoint(end.x,end.y)?.outerHTML?.slice(0,300),pointerMoves:window.__todoPointerMoves};
   },{start,end});
   const dropTargetDetected=await second.evaluate(el=>el.classList.contains('todo-pointer-drop-target'));
   expect(dropTargetDetected,JSON.stringify(dragDiagnostics)).toBe(true);
